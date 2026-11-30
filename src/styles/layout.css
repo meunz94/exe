@@ -507,11 +507,18 @@ html[data-theme="dark"] .pair-sw:focus-visible {
   .hportal {
     padding: 16px 20px 24px;
   }
+  /* 좁은 화면 — 한 줄에 한 장, 가로로 긴 카드 네 장이 한 화면에 들어온다 */
   .hportal-grid {
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
   .tk {
-    --s: calc((100vw - 60px) / 2);
+    width: calc(100% - 28px);
+    margin: 0 auto;
+    height: clamp(128px, calc((100dvh - 170px) / 4), 190px);
+  }
+  .tk-img img {
+    object-position: 50% 30%;
   }
   .tk-info {
     padding: 16px 16px 15px;
