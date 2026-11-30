@@ -3,12 +3,13 @@ import ThemeToggle from "./ThemeToggle";
 import { BgmPlayer } from "./BgmPlayer";
 import { createPortal } from "react-dom";
 import { Link, useRouter } from "../lib/router";
-import { useSite } from "../lib/site";
+import { hasSection, useSite } from "../lib/site";
 import { PairSwitch } from "./PairSwitch";
 import { playNavTick } from "../lib/click";
 
 export const SECTIONS: { id: string; label: string; ko: string }[] = [
   { id: "profile", label: "Profile", ko: "프로필" },
+  { id: "profile2", label: "Profile", ko: "간단 프로필" }, // 메뉴에서 고른 홈에만 (lib/site 의 hasSection)
   { id: "timeline", label: "Timeline", ko: "타임라인" },
   { id: "story", label: "Story", ko: "스토리" },
   { id: "log", label: "Log", ko: "로그" },
@@ -17,9 +18,10 @@ export const SECTIONS: { id: string; label: string; ko: string }[] = [
   { id: "links", label: "Links", ko: "이웃 · 방명록" },
 ];
 
-export function sectionNo(id: string): string {
-  const i = SECTIONS.findIndex((s) => s.id === id);
-  return String(i + 1).padStart(2, "0");
+/** 지금 홈이 쓰는 메뉴만 — 번호는 남은 것끼리 다시 매겨진다 */
+export function useSections() {
+  const { pair } = useSite();
+  return SECTIONS.filter((s) => hasSection(pair, s.id));
 }
 
 /**
@@ -31,6 +33,7 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
   const { pair, to, theme, toggleTheme } = useSite();
   const { route, back: goBack } = useRouter();
   const [open, setOpen] = useState(false);
+  const sections = useSections();
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -62,7 +65,7 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
           ) : null}
         </span>
         <nav aria-label="주요 메뉴" className="hdr-nav desktop-only">
-          {SECTIONS.map((s) => (
+          {sections.map((s) => (
             <Link key={s.id} to={to(s.id)} aria-current={route.section === s.id ? "page" : undefined} onClick={playNavTick}>
               {s.label}
               <span className="hdr-dot" />
@@ -86,6 +89,7 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
 export function MobileMenu({ onClose }: { onClose: () => void }) {
   const { pair, to, theme, toggleTheme } = useSite();
   const { route } = useRouter();
+  const sections = useSections();
   // 페이지 전환 애니메이션(transform)이 걸린 조상 안에서는 fixed 가 뷰포트 기준이 아니게 되므로 body 로 꺼낸다.
   // body 는 .app 바깥이라 페어 강조색을 직접 넘겨준다.
   const accent = theme === "dark" ? pair.accentDark : pair.accent;
@@ -105,7 +109,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
         <span className="accent">.</span>
       </h1>
       <nav aria-label="주요 메뉴" className="mmenu-nav">
-        {SECTIONS.map((s, i) => {
+        {sections.map((s, i) => {
           const cur = route.section === s.id;
           return (
             <Link

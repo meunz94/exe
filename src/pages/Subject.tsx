@@ -5,7 +5,7 @@ import { Header } from "../components/Header";
 import { Markdown } from "../components/Markdown";
 import { useJson } from "../lib/data";
 import { useRouter } from "../lib/router";
-import { pairPath, useSite, useSubjectColors } from "../lib/site";
+import { callFor, pairPath, useSite, useSubjectColors } from "../lib/site";
 import type { Person, SubjectsFile } from "../lib/types";
 import { publicUrl } from "../lib/url";
 
@@ -29,14 +29,16 @@ export function SubjectPage({ id }: { id: string }) {
   const sets = cur.quotes.length ? cur.quotes : [["[대사]"]];
   const lines = sets[q % sets.length];
   const sec = cur.sections[tab] ?? cur.sections[0];
-  const withKey = idx === 0 ? "A" : "B";
+  const withKey = "ABC"[Math.min(idx, 2)];
   const mine = people.filter((x) => x.with === withKey);
   const open: Person | null = p !== null ? mine[p] ?? null : null;
   const tagOf = (x: Person) => x.relation;
-  const tagColor = (x: Person) => colors[x.with === "B" ? 1 : 0];
-  // 상대가 이 인물을 부르는 말 — A 페이지에는 "B → A" 와 B 의 호칭
-  const other = subjects.length > 1 ? subjects[idx === 0 ? 1 : 0] : null;
-  const rel = other ? `${other.big.toUpperCase()} → ${cur.big.toUpperCase()}` : "";
+  const tagColor = (x: Person) => colors["ABC".indexOf(x.with)] ?? colors[0];
+  // 상대가 이 인물을 부르는 말 — A 페이지에는 "B → A" 와 B 의 호칭. 상대가 여럿이면 한 명에 한 줄씩
+  const calls = subjects
+    .filter((s) => s.id !== cur.id)
+    .map((s) => ({ id: s.id, rel: `${s.big.toUpperCase()} → ${cur.big.toUpperCase()}`, text: callFor(s, cur, subjects) }))
+    .filter((c) => c.text);
 
   return (
     <div className="page subject">
@@ -120,12 +122,12 @@ export function SubjectPage({ id }: { id: string }) {
                 </div>
               ))}
             </dl>
-            {rel ? (
-              <div className="sj-call">
-                <span className="mono muted">{rel}</span>
-                <span>“{other?.call}”</span>
+            {calls.map((c) => (
+              <div key={c.id} className="sj-call">
+                <span className="mono muted">{c.rel}</span>
+                <span>“{c.text}”</span>
               </div>
-            ) : null}
+            ))}
           </div>
 
           <section aria-label="주변 인물" className="sj-people">

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PairRippleProvider, usePairRipple } from "./components/PairRipple";
 import { BgmProvider } from "./lib/bgm";
 import { useJson } from "./lib/data";
-import { pairPath } from "./lib/site";
+import { hasSection, pairPath } from "./lib/site";
 import type { Track } from "./lib/types";
 import { loadJson } from "./lib/data";
 import { RouterProvider, useRouter } from "./lib/router";
@@ -11,6 +11,7 @@ import { useTheme } from "./lib/theme";
 import type { Pair, Site } from "./lib/types";
 import { Landing } from "./pages/Landing";
 import { Profile } from "./pages/Profile";
+import { Profile2 } from "./pages/Profile2";
 import { SubjectPage } from "./pages/Subject";
 import { Timeline } from "./pages/Timeline";
 import { Story } from "./pages/Story";
@@ -60,12 +61,16 @@ function Shell() {
   const playlist = useJson<Track[]>(pairPath(pair, "playlist.json"), []);
 
   let page: React.ReactNode;
-  switch (route.section) {
+  // 이 홈에 없는 메뉴의 주소로 들어오면 없는 페이지
+  switch (route.section && !hasSection(pair, route.section) ? "404" : route.section) {
     case "":
       page = <Landing key={pair.id} />;
       break;
     case "profile":
       page = route.id ? <SubjectPage key={route.id} id={route.id} /> : <Profile />;
+      break;
+    case "profile2":
+      page = <Profile2 key={pair.id} id={route.id} />;
       break;
     case "timeline":
       page = <Timeline />;

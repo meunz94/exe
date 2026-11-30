@@ -160,6 +160,14 @@ const pairOf = (page) => {
   return pairs[0]?.id ?? "";
 };
 
+/** 페어 값이 적혀 있는데 그런 페어가 없으면(ID 를 바꾸는 중 등) true — 첫 번째 페어로 섞여 들어가지 않게 건너뛴다 */
+const orphan = (page) => {
+  const v = getSelect(page, "페어") || getText(page, "페어");
+  if (!v || pairIds().includes(v)) return false;
+  console.warn(`! 페어 "${v}" 가 페어 DB 에 없어 건너뜀: ${getTitle(page, "이름")}`);
+  return true;
+};
+
 async function syncPairs() {
   const rows = await queryAll(dbs.pairs, { sorts: CREATED_ASC });
   const out = [];
@@ -180,6 +188,9 @@ async function syncPairs() {
       synopsis: getText(page, "시놉시스"),
       subjectsLine: getText(page, "인물한줄"),
       slides: [],
+      portalImage: await fileProp(page, "포탈이미지", "pairs", "portal", files),
+      portalText: getText(page, "포탈소개"),
+      sections: getMultiSelect(page, "메뉴").map((v) => v.trim().toLowerCase()).filter(Boolean),
       relation: { keywords: getMultiSelect(page, "관계키워드"), text: getText(page, "관계설명") },
       _default: getCheckbox(page, "기본"),
     });
@@ -200,6 +211,7 @@ async function syncSlides() {
       left: await fileProp(page, "왼쪽", "slides", "left", files),
       right: await fileProp(page, "오른쪽", "slides", "right", files),
       caption: getTitle(page, "캡션"),
+      who: (getMultiSelect(page, "인물").length ? getMultiSelect(page, "인물") : getText(page, "인물").split(/[,\n]/)).map((v) => v.trim()).filter(Boolean),
     });
     record(page, "slides", files);
   }
@@ -272,7 +284,7 @@ const parseQuotes = (text) =>
     .map((set) => lines(set))
     .filter((set) => set.length);
 
-/** 인물 페이지 ID → "A"(첫 번째) / "B"(두 번째) */
+/** 인물 페이지 ID → "A"(첫 번째) / "B"(두 번째) / "C"(세 번째) */
 const subjectKeyByPage = new Map();
 
 async function syncSubjects() {
@@ -283,6 +295,7 @@ async function syncSubjects() {
   const byPair = Object.fromEntries(pairIds().map((id) => [id, { subjects: [], people: [] }]));
 
   for (const page of subjRows) {
+    if (orphan(page)) continue;
     const pair = pairOf(page);
     const files = [];
     const cached = reuse(page, "subjects") ? manifest[page.id]?.data : null;
@@ -302,17 +315,19 @@ async function syncSubjects() {
         image: await fileProp(page, "이미지", "subjects", "portrait", files),
         specs: parseSpecs(getText(page, "스펙")),
         call: getText(page, "호칭"),
+        brief: lines(getText(page, "간단소개")),
         quotes: parseQuotes(getText(page, "대사")),
         sections: splitSections(body),
       };
       record(page, "subjects", files);
       next[page.id].data = data;
     }
-    subjectKeyByPage.set(page.id, (byPair[pair]?.subjects.length ?? 0) === 0 ? "A" : "B");
+    subjectKeyByPage.set(page.id, "ABC"[Math.min(byPair[pair]?.subjects.length ?? 0, 2)]);
     byPair[pair]?.subjects.push(data);
   }
 
   for (const page of peopleRows) {
+    if (orphan(page)) continue;
     const pair = pairOf(page);
     const files = [];
     let data = reuse(page, "people") ? manifest[page.id]?.data : null;
@@ -328,9 +343,9 @@ async function syncSubjects() {
       record(page, "people", files);
       next[page.id].data = data;
     }
-    // 관계A / 관계B 에 각 캐릭터와의 관계를 따로 적는다. 적힌 쪽에만 나온다.
+    // 관계A / 관계B / 관계C 에 각 캐릭터와의 관계를 따로 적는다. 적힌 쪽에만 나온다.
     // (둘 다 비어 있으면 예전 방식 — 인물(관계) 로 고른 캐릭터에 `관계` 를 같이 쓴다.)
-    const perSubject = ["A", "B"].map((w) => [w, getText(page, `관계${w}`)]).filter(([, t]) => t);
+    const perSubject = ["A", "B", "C"].map((w) => [w, getText(page, `관계${w}`)]).filter(([, t]) => t);
     if (perSubject.length) {
       for (const [w, relation] of perSubject) byPair[pair]?.people.push({ ...data, relation, with: w });
     } else {

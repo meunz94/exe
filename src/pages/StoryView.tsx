@@ -24,7 +24,7 @@ export function StoryView({ id }: { id: string }) {
   const { body, notes } = useMemo(() => splitFootnotes(stripFrontmatter(raw ?? "")), [raw]);
   // 목록은 1권부터 오름차순 — "이전 스토리" = 앞 권
   const prev = stories[idx - 1];
-  const speakers: [string, string] = [subjects[0]?.name ?? "", subjects[1]?.name ?? ""];
+  const speakers = subjects.length ? subjects.map((s) => s.name) : ["", ""];
   const speakerColors = useSubjectColors(subjects);
 
   return (

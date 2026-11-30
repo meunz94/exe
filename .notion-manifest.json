@@ -1,12 +1,22 @@
 {
   "4105a6bf-c773-81a3-a40d-d0b588b2b43d": {
     "ds": "pairs",
-    "edited": "2026-11-07T07:27:00.000Z",
+    "edited": "2026-11-30T08:30:00.000Z",
     "files": []
   },
   "4105a6bf-c773-814a-8a7a-d5c457012f9a": {
     "ds": "pairs",
-    "edited": "2026-11-11T05:01:00.000Z",
+    "edited": "2026-11-30T08:31:00.000Z",
+    "files": []
+  },
+  "4285a6bf-c773-8170-bd20-dd31576a8078": {
+    "ds": "pairs",
+    "edited": "2026-11-30T08:40:00.000Z",
+    "files": []
+  },
+  "4285a6bf-c773-8142-a7cd-ca59a768c991": {
+    "ds": "pairs",
+    "edited": "2026-11-30T08:49:00.000Z",
     "files": []
   },
   "4105a6bf-c773-80e3-8f42-c9929d7a6c52": {
@@ -241,6 +251,87 @@
       ]
     }
   },
+  "4285a6bf-c773-812e-9951-d4ae569dde55": {
+    "ds": "subjects",
+    "edited": "2026-11-30T08:45:00.000Z",
+    "files": [],
+    "data": {
+      "id": "luc",
+      "no": "01",
+      "name": "Luc Brodeur",
+      "big": "A",
+      "label": "First",
+      "role": "",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "00"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "170cm"
+        }
+      ],
+      "call": "인물 B: A가 B를 부르는 호칭\n인물 C: A가 C를 부르는 호칭",
+      "brief": [
+        "임시 특징 한 줄 — 직업이나 배경",
+        "임시 특징 두 번째 줄 — 성격"
+      ],
+      "quotes": [],
+      "sections": []
+    }
+  },
+  "4285a6bf-c773-81e3-bb5b-ef21d6b980ed": {
+    "ds": "subjects",
+    "edited": "2026-11-30T09:09:00.000Z",
+    "files": [],
+    "data": {
+      "id": "elion",
+      "no": "01",
+      "name": "엘리온 드 벨로아",
+      "big": "ELION DE BELLOA",
+      "label": "Prince",
+      "role": "제국의 황태자, 엘로이즈의 약혼자",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "26"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "186cm"
+        }
+      ],
+      "call": "",
+      "brief": [
+        "제국의 황태자이자, 엘로이즈 발렌티에의 약혼자.",
+        "병석에 누운 황제 대신 국정 대리를 수행하고 있음"
+      ],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": "ELION DE BELLOA의 임시 외형 서술입니다. 키와 체형, 머리색과 눈 색, 평소 옷차림 같은 내용을 두세 문장으로 적는 자리입니다.\n\n두 번째 문단입니다. 문단을 나누면 이렇게 간격을 두고 이어집니다."
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    }
+  },
   "4105a6bf-c773-8101-a78f-de69b999cfbe": {
     "ds": "subjects",
     "edited": "2026-11-09T08:50:00.000Z",
@@ -417,6 +508,301 @@
       ]
     }
   },
+  "4285a6bf-c773-816c-8df1-ef59d29a826e": {
+    "ds": "subjects",
+    "edited": "2026-11-30T08:45:00.000Z",
+    "files": [],
+    "data": {
+      "id": "melanie",
+      "no": "02",
+      "name": "Melanie Ridgway",
+      "big": "B",
+      "label": "???",
+      "role": "",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "00"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "170cm"
+        }
+      ],
+      "call": "인물 A: B가 A를 부르는 호칭\n인물 C: B가 C를 부르는 호칭",
+      "brief": [
+        "임시 특징 한 줄 — 직업이나 배경",
+        "임시 특징 두 번째 줄 — 성격"
+      ],
+      "quotes": [],
+      "sections": []
+    }
+  },
+  "4285a6bf-c773-811f-993a-e2c3ece8f790": {
+    "ds": "subjects",
+    "edited": "2026-11-30T09:09:00.000Z",
+    "files": [],
+    "data": {
+      "id": "eloise",
+      "no": "02",
+      "name": "엘로이즈 발렌티에",
+      "big": "ELOISE VALENTIER",
+      "label": "Villain",
+      "role": "발렌티에 공작가의 적녀, 황태자의 약혼자",
+      "color": "",
+      "colorDark": "",
+      "keywords": [
+        "냉정함",
+        "오만함",
+        "현실적"
+      ],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "24"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "168cm"
+        }
+      ],
+      "call": "",
+      "brief": [
+        "발렌티에 공작가의 적녀이자, 황태자의 약혼녀",
+        "검술과 승마에 능하며, 오만하고 냉정한 성정"
+      ],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    }
+  },
+  "4285a6bf-c773-81cf-ad9b-d212ede83fad": {
+    "ds": "subjects",
+    "edited": "2026-11-30T08:45:00.000Z",
+    "files": [],
+    "data": {
+      "id": "louis",
+      "no": "03",
+      "name": "Louis Brodeur",
+      "big": "C",
+      "label": "Second",
+      "role": "",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "00"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "170cm"
+        }
+      ],
+      "call": "인물 A: C가 A를 부르는 호칭\n인물 B: C가 B를 부르는 호칭",
+      "brief": [
+        "임시 특징 한 줄 — 직업이나 배경",
+        "임시 특징 두 번째 줄 — 성격"
+      ],
+      "quotes": [],
+      "sections": []
+    }
+  },
+  "4285a6bf-c773-81fd-8dce-d4bf2b0d6fdc": {
+    "ds": "subjects",
+    "edited": "2026-11-30T09:06:00.000Z",
+    "files": [],
+    "data": {
+      "id": "lennox",
+      "no": "03",
+      "name": "레녹스 칼베르트",
+      "big": "LENNOX CALVERT",
+      "label": "Boss",
+      "role": "은월상회 상단주",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "39"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "184cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    }
+  },
+  "4285a6bf-c773-80ca-bcae-f95c8a91a627": {
+    "ds": "subjects",
+    "edited": "2026-11-30T09:07:00.000Z",
+    "files": [],
+    "data": {
+      "id": "idel",
+      "no": "04",
+      "name": "이델 로웬",
+      "big": "IDEL ROWEN",
+      "label": "Wizard",
+      "role": "마탑주",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "37"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "182cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    }
+  },
+  "4285a6bf-c773-808d-80e7-f9bcbcfd420d": {
+    "ds": "subjects",
+    "edited": "2026-11-30T09:05:00.000Z",
+    "files": [],
+    "data": {
+      "id": "raven",
+      "no": "05",
+      "name": "레이븐 아셀",
+      "big": "RAVEN ASHEL",
+      "label": "Knight",
+      "role": "황실 근위기사단 부단장",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "28"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "189cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    }
+  },
+  "4285a6bf-c773-8097-b882-c688f2fa59f6": {
+    "ds": "subjects",
+    "edited": "2026-11-30T09:04:00.000Z",
+    "files": [],
+    "data": {
+      "id": "servan",
+      "no": "06",
+      "name": "세르반 아이스헤임",
+      "big": "SERVAN EISHEIM",
+      "label": "Duke",
+      "role": "북부대공",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "30"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "194cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    }
+  },
   "4105a6bf-c773-8154-bbe6-e926b4b2aa55": {
     "ds": "people",
     "edited": "2026-11-07T07:28:00.000Z",
@@ -511,9 +897,9 @@
       "public/data/kizu/logs/005.md"
     ]
   },
-  "4275a6bf-c773-808d-a360-c1507428129c": {
+  "4275a6bf-c773-80fa-9d9d-f92721a9cce8": {
     "ds": "logs",
-    "edited": "2026-11-29T04:44:00.000Z",
+    "edited": "2026-11-29T04:50:00.000Z",
     "files": [
       "public/data/kizu/logs/006.md"
     ]
@@ -646,6 +1032,50 @@
             {
               "who": "Dr. Vance",
               "text": "제 말은, 당신의 생체 데이터를 실시간으로 모니터링하고, 필요할 때마다 즉각적인 조치를 취하겠다는 뜻입니다. 그게 가이딩이든, 약물 투여든, 아니면... 다른 방법이든."
+            }
+          ]
+        }
+      ],
+      "_storyPages": []
+    }
+  },
+  "4285a6bf-c773-818f-9677-f7361d8782e9": {
+    "ds": "timeline",
+    "edited": "2026-11-30T09:11:00.000Z",
+    "files": [],
+    "data": {
+      "id": "ch-1d8782e9",
+      "day": "DAY+0",
+      "major": false,
+      "title": "임시 챕터",
+      "body": "임시 챕터 글입니다.",
+      "scenes": [
+        {
+          "no": "01",
+          "place": "임시 장소",
+          "lines": [
+            {
+              "text": "임시 지문입니다."
+            },
+            {
+              "who": "인물 A",
+              "text": "첫 번째 인물의 대사"
+            },
+            {
+              "who": "인물 B",
+              "text": "두 번째 인물의 대사"
+            },
+            {
+              "who": "인물 C",
+              "text": "세 번째 인물의 대사"
+            },
+            {
+              "who": "인물 C",
+              "text": "세 번째 인물이 이어서 하는 말"
+            },
+            {
+              "who": "인물 A",
+              "text": "다시 첫 번째 인물"
             }
           ]
         }

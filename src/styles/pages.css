@@ -199,6 +199,7 @@
   position: absolute;
   font-size: 12px;
   line-height: 1.5;
+  transition: opacity 0.6s ease; /* 그림이 넘어갈 때 그 그림의 인물 라벨로 바뀐다 */
 }
 .ld-label-b {
   right: 30px;
@@ -208,6 +209,12 @@
 .ld-label-a {
   left: 6px;
   top: 250px;
+}
+/* 세 번째 인물 — 두 번째 인물 아래, 첫 번째 인물과 같은 높이 */
+.ld-label-c {
+  right: 30px;
+  top: 250px;
+  text-align: right;
 }
 .ld-abstract {
   position: absolute;
@@ -673,6 +680,238 @@
   }
 }
 
+/* =========================================================== Profile2 (간단 프로필) */
+.pf2-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 460px));
+  justify-content: center;
+  gap: clamp(16px, 2.4vw, 32px);
+  padding-top: 40px;
+  grid-auto-flow: dense; /* 펼친 서술이 줄 전체를 차지해도 뒤 카드는 원래 줄에 남는다 */
+}
+.pf2-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pf2-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  border-radius: 28px;
+  background: var(--photo-bg);
+  color: #fff;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+/* 올리면 그 인물 색 테두리가 뜬다 */
+a.pf2-card:hover,
+a.pf2-card:focus-visible {
+  color: #fff;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--c);
+}
+.pf2-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* 글이 그림 위에서 읽히도록 아래쪽만 어둡게 */
+.pf2-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 96px 8% 7%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.5) 55%, transparent);
+}
+/* 이름 한 줄, 그 아래에 큰이름 · 한 줄 프로필 */
+.pf2-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pf2-name {
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.pf2-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+/* 큰이름과 한 줄 프로필은 같은 크기 — 한 줄에 나란히 놓인다 */
+.pf2-big,
+.pf2-meta {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.pf2-big {
+  opacity: 0.85;
+}
+.pf2-meta {
+  font-weight: 500;
+}
+/* 키워드 — 한 줄 프로필 아래에 얇은 테두리 칩 */
+.pf2-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 2px;
+}
+.pf2-key {
+  padding: 1px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.pf2-brief {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 12px;
+  line-height: 1.5;
+}
+/* 누를 수 있는 카드(button) — 글꼴·테두리를 카드 모양 그대로 */
+button.pf2-card {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.pf2-card:hover,
+button.pf2-card:focus-visible,
+button.pf2-card[aria-expanded="true"] {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--c);
+}
+/* 펼친 서술 — 카드 줄 아래, 시놉시스 위 */
+@keyframes pf2-detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.pf2-detail {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 880px);
+  margin: 8px 0 0;
+  padding-top: 20px;
+  border-top: 3px solid var(--c);
+  scroll-margin: 24px;
+  animation: pf2-detail-in 0.35s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+.pf2-detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.pf2-detail-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.pf2-detail-name .muted {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.pf2-detail-tools {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  font-size: 11px;
+}
+.pf2-detail-tools .mmenu-close {
+  height: auto;
+}
+.pf2-sec {
+  padding-top: 28px;
+}
+.pf2-sec-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.pf2-sec-h .mono {
+  font-size: 10px;
+  font-weight: 400;
+}
+.pf2-sec-h .muted:last-child {
+  font-size: 11px;
+  font-weight: 400;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf2-detail {
+    animation: none;
+  }
+}
+.pf2-synopsis {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+  width: min(100%, calc(460px * var(--n, 2) + 240px));
+  margin: 44px auto 56px;
+  padding: 22px 28px;
+  border-radius: 20px;
+  background: var(--fill-3);
+}
+.pf2-synopsis .tag {
+  flex: none;
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+.pf2-synopsis p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+@media (max-width: 720px) {
+  .pf2-grid {
+    grid-template-columns: minmax(0, 420px);
+    gap: 20px;
+    padding-top: 28px;
+  }
+  .pf2-detail {
+    margin: 0 0 8px;
+  }
+  .pf2-synopsis {
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 32px 0 40px;
+    padding: 18px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf2-card {
+    transition: none;
+  }
+}
+
 /* =========================================================== Profile */
 .pf-grid {
   flex: 1;
@@ -837,6 +1076,53 @@
   font-weight: 600;
 }
 
+/* 3인 홈의 호칭 — 부르는 사람별로 한 열, 상대별로 한 줄 */
+.pf-addr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  gap: 16px 20px;
+}
+@media (max-width: 720px) {
+  .pf-addr-grid {
+    grid-template-columns: 1fr;
+    grid-auto-flow: row;
+    grid-template-rows: none;
+  }
+}
+/* 3인 홈 — 세 칸에 한 명씩, Relation / Address 는 그 아래 가운데 */
+@media (min-width: 1200px) {
+  .pf-grid.trio {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pf-grid.trio .pf-col.c {
+    order: 2;
+  }
+  .pf-grid.trio .pf-mid {
+    order: 4;
+    grid-column: 1 / -1;
+    align-self: start;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 0 40px;
+  }
+  /* 가운데 인물: 그림은 칸 한가운데, 카드는 왼쪽 인물처럼 그림 왼편에 걸친다 */
+  .pf-grid.trio .pf-col.c .pf-fig {
+    right: calc(50% - 120px);
+  }
+  .pf-grid.trio .pf-col.c .pf-card {
+    right: 50%;
+  }
+  .pf-grid.trio .pf-col.c .pf-big {
+    left: auto;
+    right: 24px;
+    bottom: auto;
+    top: 0;
+    transform: none;
+  }
+}
 @media (max-width: 720px) {
   .pf-grid {
     display: flex;

@@ -69,6 +69,9 @@ async function main() {
     인물한줄: { rich_text: {} },
     관계키워드: { multi_select: {} },
     관계설명: { rich_text: {} },
+    메뉴: { multi_select: {} },
+    포탈이미지: { files: {} },
+    포탈소개: { rich_text: {} },
     기본: { checkbox: {} },
   });
   await ensureDb("slides", "랜딩 슬라이드", {
@@ -76,6 +79,7 @@ async function main() {
     페어: PAIR,
     왼쪽: { files: {} },
     오른쪽: { files: {} },
+    인물: { rich_text: {} },
     정렬: { number: {} },
   });
   const subjectsId = await ensureDb("subjects", "인물", {
@@ -91,6 +95,7 @@ async function main() {
     이미지: { files: {} },
     스펙: { rich_text: {} },
     호칭: { rich_text: {} },
+    간단소개: { rich_text: {} },
     대사: { rich_text: {} },
     정렬: { number: {} },
   });
@@ -100,6 +105,7 @@ async function main() {
     인물: relationTo(subjectsId),
     관계A: { rich_text: {} },
     관계B: { rich_text: {} },
+    관계C: { rich_text: {} },
     이미지: { files: {} },
         공개: { checkbox: {} },
   });

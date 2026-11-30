@@ -301,27 +301,25 @@
   left: -44px; /* 토글 왼쪽 끝에 맞춰 화면 밖으로 나가지 않게 */
 }
 
-.mmenu .mmenu-pair {
-  width: auto;
-  margin-top: 20px;
-  flex: none;
-}
-
-/* ---------- 페어 전환 버튼 */
+/* ---------- 홈 포탈 입구 (랜딩 우상단 · 모바일 메뉴 하단) — HOMES 0N ↗ */
 .pair-sw {
-  width: 230px;
-  height: 48px;
-  display: flex;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 3px;
   background: var(--bg);
-  overflow: hidden;
+  color: var(--fg);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
   transition: box-shadow 0.25s ease;
 }
-/* 호버: 아래로 그림자가 지고 화살표가 오른쪽으로 밀린다 */
+/* 호버: 아래로 그림자가 진다 */
 .pair-sw:hover,
 .pair-sw:focus-visible {
-  color: var(--fg);
   box-shadow: 0 10px 24px -6px var(--shadow), 0 2px 6px var(--shadow);
 }
 /* 다크 모드에선 검은 그림자가 안 보이니 흰빛이 주변에 번지게 */
@@ -329,59 +327,218 @@ html[data-theme="dark"] .pair-sw:hover,
 html[data-theme="dark"] .pair-sw:focus-visible {
   box-shadow: 0 0 36px 4px rgba(255, 255, 255, 0.3), 0 0 8px rgba(255, 255, 255, 0.25);
 }
-.pair-sw-arrow {
-  display: inline-block;
-}
-/* 호버 중에는 제자리보다 조금 왼쪽에서 조금 오른쪽으로 흘러가기를 반복 — 끝에서 옅어졌다 다시 시작 */
-@keyframes arrow-drift {
-  0% {
-    transform: translateX(-3px);
-    opacity: 0.25;
-  }
-  35% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateX(4px);
-    opacity: 0.25;
-  }
-}
-.pair-sw:hover .pair-sw-arrow,
-.pair-sw:focus-visible .pair-sw-arrow {
-  animation: arrow-drift 1s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pair-sw:hover .pair-sw-arrow,
-  .pair-sw:focus-visible .pair-sw-arrow {
-    animation: none;
-  }
-}
-.pair-sw-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  padding: 0 12px;
-}
 .pair-sw-name {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.03em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-transform: uppercase;
 }
-/* 이름 옆 * — 그 페어의 강조색 */
-.pair-sw-star {
-  margin-left: 2px;
-  font-weight: 800;
+.mmenu .mmenu-pair {
+  align-self: flex-start;
+  margin-top: 20px;
+  flex: none;
 }
-.pair-sw-sub {
+
+/* ---------- 홈 포탈 — 전체 화면에 홈마다 티켓 한 장 */
+@keyframes hportal-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tk-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.hportal {
+  position: fixed;
+  inset: 0;
+  z-index: 60; /* 모바일 메뉴(50) 위, 전환 파동(200) 아래 */
   display: flex;
-  justify-content: space-between;
-  font-size: 10px;
+  flex-direction: column;
+  padding: 36px var(--gutter) 40px;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: auto;
+  animation: hportal-in 0.25s ease both;
+}
+.hportal:focus {
+  outline: none;
+}
+.hportal-head {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  font-size: 12px;
+}
+/* 2×2 — 두 줄이 한 화면에 들어오도록 카드 크기가 화면 높이를 따라간다 */
+.hportal-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  align-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 8px 0 0;
+  list-style: none;
+}
+.hportal-grid li {
+  animation: tk-in 0.45s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms + 80ms);
+}
+
+/* 홈 카드 — 정사각 사진을 어둡게 덮고 그 위에 글. 위: 번호—코드 · 이름 / 아래: 인물 · 세계관(제작자) · 소개글 */
+.tk {
+  --s: clamp(220px, min(calc((100vh - 190px) / 2), calc((100vw - var(--gutter) * 2 - 24px) / 2)), 440px);
+  position: relative;
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 14px;
+  background: var(--photo-bg);
+  color: #fff;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+.tk:hover,
+.tk:focus-visible {
+  color: #fff;
+  outline: none;
+}
+/* 올리면 그 홈의 강조색 테두리가 뜬다. 지금 홈은 처음부터 테두리가 있다 */
+.tk:hover,
+.tk:focus-visible,
+.tk[aria-current] {
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--c);
+}
+.tk[aria-current] {
+  cursor: default;
+}
+.tk-img {
+  position: absolute;
+  inset: 0;
+}
+.tk-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+/* 어두운 덮개 — 올리면 조금 걷혀 사진이 더 보인다 */
+.tk-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.38) 45%, rgba(0, 0, 0, 0.78));
+  transition: opacity 0.25s ease;
+}
+.tk:not([aria-current]):hover .tk-img::after,
+.tk:not([aria-current]):focus-visible .tk-img::after {
+  opacity: 0.8;
+}
+.tk-info {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 20px;
+}
+.tk-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.tk-rule {
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+}
+.tk-name {
+  padding-top: 10px;
+  font-size: clamp(18px, calc(var(--s) * 0.085), 30px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+/* 아래 묶음은 카드 바닥에 붙는다. 소개글 자리는 늘 두 줄 — 글 길이가 달라도 카드끼리 줄이 맞는다 */
+.tk-stub {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tk-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.tk-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.tk-by {
+  font-size: 9px;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.tk-text {
+  font-size: 11px;
+  line-height: 1.55;
+  height: calc(1.55em * 2);
+  opacity: 0.9;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  .hportal {
+    padding: 16px 20px 24px;
+  }
+  .hportal-grid {
+    gap: 20px;
+  }
+  .tk {
+    --s: calc((100vw - 60px) / 2);
+  }
+  .tk-info {
+    padding: 16px 16px 15px;
+  }
+  .tk-meta {
+    font-size: 11px;
+  }
+  .tk-name {
+    font-size: 14px;
+  }
+  .tk-who {
+    font-size: 12px;
+  }
+  /* 좁은 카드에는 소개글을 싣지 않는다 */
+  .tk-text {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hportal,
+  .hportal-grid li {
+    animation: none;
+  }
+  .tk,
+  .tk-img::after {
+    transition: none;
+  }
 }
 
 /* ---------- 헤더·메뉴의 작은 BGM 재생기 (랜딩의 .ld-bgm 을 그대로 줄인 것) */

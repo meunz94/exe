@@ -1,7 +1,7 @@
 [
   {
     "id": "by",
-    "code": "LS",
+    "code": "BY",
     "name": "LIMBIC SYSTEM",
     "tagline": "ARCH @CherryMango",
     "titleTop": "Limbic",
@@ -16,24 +16,31 @@
       {
         "left": "",
         "right": "/images/notion/9d7a6c52/right.webp",
-        "caption": ""
+        "caption": "",
+        "who": []
       },
       {
         "left": "",
         "right": "/images/notion/8803432b/right.webp",
-        "caption": ""
+        "caption": "",
+        "who": []
       },
       {
         "left": "",
         "right": "/images/notion/0c204414/right.webp",
-        "caption": ""
+        "caption": "",
+        "who": []
       },
       {
         "left": "",
         "right": "/images/notion/200241da/right.webp",
-        "caption": ""
+        "caption": "",
+        "who": []
       }
     ],
+    "portalImage": "",
+    "portalText": "모든 사랑의 시작은 호기심이다",
+    "sections": [],
     "relation": {
       "keywords": [
         "연상연하",
@@ -42,19 +49,19 @@
         "종단연구",
         "논증적 사랑"
       ],
-      "text": "뭐 쓸지 모르겠다… to be continue"
+      "text": "아~ 뭐 쓸지 모르겠다"
     }
   },
   {
     "id": "kizu",
-    "code": "KM",
+    "code": "KIZU",
     "name": "KISS ME THIS IS ME",
     "tagline": "OC PAIR",
     "titleTop": "Kiss me",
     "titleBottom": "This is me",
     "accent": "#DC1C1C",
     "accentDark": "#FFE000",
-    "abstractTitle": "어디까지 사랑할 수 있을까……",
+    "abstractTitle": "相手のすべてを受け入れて愛せるなら",
     "abstractSub": "~다정하고 사랑스러운 내 연인이 알고 보니 모럴리스 쓰레기였던 건에 대하여~",
     "synopsis": "",
     "subjectsLine": "히가타 키요시 X 미카게 이즈미",
@@ -62,18 +69,28 @@
       {
         "left": "",
         "right": "/images/notion/d6452b22/right.webp",
-        "caption": ""
+        "caption": "",
+        "who": []
       },
       {
         "left": "",
         "right": "/images/notion/f3483d47/right.webp",
-        "caption": ""
+        "caption": "",
+        "who": []
       },
       {
         "left": "",
         "right": "/images/notion/0e43a309/right.webp",
-        "caption": ""
+        "caption": "",
+        "who": []
       }
+    ],
+    "portalImage": "",
+    "portalText": "이래도 날 사랑할 거야?",
+    "sections": [
+      "profile",
+      "timeline",
+      "log"
     ],
     "relation": {
       "keywords": [
@@ -81,6 +98,60 @@
         "가스라이팅?"
       ],
       "text": "잘생긴 편의점 단골 손님 번호를 따서 사귀게 되었는데 알고보니 그분이 젠틀한 일수꾼이라네요 이거 사기 아닌가요"
+    }
+  },
+  {
+    "id": "llm",
+    "code": "LLM",
+    "name": "L-L-M",
+    "tagline": "2127 @seita",
+    "titleTop": "TO",
+    "titleBottom": "MARS",
+    "accent": "#0B7A55",
+    "accentDark": "#FF8AC4",
+    "abstractTitle": "임시 초록 제목",
+    "abstractSub": "임시 초록 부제",
+    "synopsis": "",
+    "subjectsLine": "루이 브로되르 X 멜라니 리지웨이 X 뤼크 브로되르",
+    "slides": [],
+    "portalImage": "",
+    "portalText": "사랑은 논문을 타고…",
+    "sections": [
+      "profile",
+      "timeline",
+      "log"
+    ],
+    "relation": {
+      "keywords": [
+        "양날개"
+      ],
+      "text": "가자, 화성으로!"
+    }
+  },
+  {
+    "id": "wiu",
+    "code": "WIU",
+    "name": "THIS WORLD IS UNFAIR",
+    "tagline": "이 세계는 불공평하다 @Hokill",
+    "titleTop": "THIS WORLD",
+    "titleBottom": "IS UNFAIR",
+    "accent": "#B4530A",
+    "accentDark": "#5CD6FF",
+    "abstractTitle": "임시 초록 제목",
+    "abstractSub": "임시 초록 부제",
+    "synopsis": "",
+    "subjectsLine": "엘리온 드 벨로아 X 엘로이즈 발렌티에",
+    "slides": [],
+    "portalImage": "",
+    "portalText": "내가 ",
+    "sections": [
+      "profile2",
+      "timeline",
+      "log"
+    ],
+    "relation": {
+      "keywords": [],
+      "text": ""
     }
   }
 ]

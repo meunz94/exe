@@ -21,9 +21,9 @@ export function Markdown({
   md: string;
   className?: string;
   /** [첫 번째 인물, 두 번째 인물] — 두 번째면 강조색 */
-  speakers?: [string, string];
+  speakers?: string[];
   /** [첫 번째, 두 번째] 이름 색 — 없으면 두 번째만 강조색 */
-  speakerColors?: [string, string];
+  speakerColors?: string[];
 }) {
   return (
     <div className={`prose ${className ?? ""}`}>
@@ -55,11 +55,14 @@ export function Markdown({
               const m = first.match(/^([A-Za-z가-힣.·'? ]{1,20}?)\s*[:：]\s+/);
               if (m && speakers) {
                 const who = m[1].trim();
-                const isB = speakers[1] && who.toLowerCase().includes(speakers[1].toLowerCase().split(" ").pop() ?? "");
+                // 두 번째 인물부터 이름 끝 단어로 맞춰 보고, 아니면 첫 번째 인물로 본다
+                const hit = speakers.findIndex((n, i) => i > 0 && n && who.toLowerCase().includes(n.toLowerCase().split(" ").pop() ?? "\u0000"));
+                const si = hit > 0 ? hit : 0;
+                const isB = si === 1;
                 const rest = Array.isArray(children) ? [first.slice(m[0].length), ...children.slice(1)] : first.slice(m[0].length);
                 return (
                   <p>
-                    <span className={`speaker ${isB ? "b" : ""}`} style={speakerColors ? { color: speakerColors[isB ? 1 : 0] } : undefined}>
+                    <span className={`speaker ${isB ? "b" : ""}`} style={speakerColors ? { color: speakerColors[si] } : undefined}>
                       {who}
                     </span>
                     {rest}

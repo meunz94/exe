@@ -1,12 +1,12 @@
+import { subjectIndex } from "../lib/site";
 import type { Line, Subject } from "../lib/types";
 
-/** 장면의 대사 목록 — 첫 번째 subject 는 왼쪽 회색, 두 번째는 오른쪽 검정 */
+/** 장면의 대사 목록 — 첫 번째 subject 는 왼쪽 회색, 두 번째는 오른쪽 검정, 세 번째는 왼쪽 테두리 말풍선 */
 export function Chat({ lines, subjects, size = "md" }: { lines: Line[]; subjects: Subject[]; size?: "md" | "sm" }) {
-  const sideOf = (who?: string): "left" | "right" | "stage" => {
+  const sideOf = (who?: string): "left" | "right" | "left third" | "stage" => {
     if (!who) return "stage";
-    const w = who.toLowerCase();
-    const idx = subjects.findIndex((s) => w.includes(s.name.toLowerCase()) || s.name.toLowerCase().includes(w) || w.includes(s.big.toLowerCase()));
-    return idx === 1 ? "right" : "left";
+    const idx = subjectIndex(subjects, who);
+    return idx === 1 ? "right" : idx === 2 ? "left third" : "left";
   };
   const out: React.ReactNode[] = [];
   lines.forEach((line, i) => {

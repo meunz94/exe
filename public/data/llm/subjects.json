@@ -1,0 +1,92 @@
+{
+  "subjects": [
+    {
+      "id": "luc",
+      "no": "01",
+      "name": "Luc Brodeur",
+      "big": "A",
+      "label": "First",
+      "role": "",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "00"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "170cm"
+        }
+      ],
+      "call": "인물 B: A가 B를 부르는 호칭\n인물 C: A가 C를 부르는 호칭",
+      "brief": [
+        "임시 특징 한 줄 — 직업이나 배경",
+        "임시 특징 두 번째 줄 — 성격"
+      ],
+      "quotes": [],
+      "sections": []
+    },
+    {
+      "id": "melanie",
+      "no": "02",
+      "name": "Melanie Ridgway",
+      "big": "B",
+      "label": "???",
+      "role": "",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "00"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "170cm"
+        }
+      ],
+      "call": "인물 A: B가 A를 부르는 호칭\n인물 C: B가 C를 부르는 호칭",
+      "brief": [
+        "임시 특징 한 줄 — 직업이나 배경",
+        "임시 특징 두 번째 줄 — 성격"
+      ],
+      "quotes": [],
+      "sections": []
+    },
+    {
+      "id": "louis",
+      "no": "03",
+      "name": "Louis Brodeur",
+      "big": "C",
+      "label": "Second",
+      "role": "",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "00"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "170cm"
+        }
+      ],
+      "call": "인물 A: C가 A를 부르는 호칭\n인물 B: C가 B를 부르는 호칭",
+      "brief": [
+        "임시 특징 한 줄 — 직업이나 배경",
+        "임시 특징 두 번째 줄 — 성격"
+      ],
+      "quotes": [],
+      "sections": []
+    }
+  ],
+  "people": []
+}

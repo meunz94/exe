@@ -287,6 +287,11 @@ img {
 .bubble.right.last {
   border-radius: 18px 18px 4px 18px;
 }
+/* 세 번째 인물 — 왼쪽에 서되 테두리만 있는 말풍선 */
+.bubble.left.third {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 .bubble-name {
   font-size: 10px;
   color: var(--muted);

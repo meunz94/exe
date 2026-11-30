@@ -16,6 +16,8 @@ export interface Slide {
   left: string;
   right: string;
   caption: string;
+  /** 이 그림에 나오는 인물(id·이름) — 랜딩의 "01 Observer" 라벨이 그림마다 바뀐다. 비우면 전원 */
+  who?: string[];
 }
 
 export interface Pair {
@@ -35,6 +37,11 @@ export interface Pair {
   /** 페어 전환 버튼에 보이는 한 줄 (예: "Dr. Vance · Blanc") */
   subjectsLine: string;
   slides: Slide[];
+  /** 홈 포탈 티켓의 그림과 소개글(1~2줄). 비우면 첫 랜딩 그림 / 시놉시스·초록제목 */
+  portalImage?: string;
+  portalText?: string;
+  /** 이 홈이 쓰는 메뉴(profile·profile2·timeline·story·log·diary·gallery·links·au). 비우면 profile2 를 뺀 전부 */
+  sections?: string[];
   relation: { keywords: string[]; text: string };
 }
 
@@ -66,8 +73,10 @@ export interface Subject {
   keywords: string[];
   image: string;
   specs: Spec[];
-  /** 상대를 부르는 호칭 */
+  /** 상대를 부르는 호칭. 한 줄이면 모두에게 같은 호칭, `상대: 호칭` 줄을 여러 개 쓰면 상대별 호칭 (lib/site 의 callFor) */
   call: string;
+  /** 간단 프로필(profile2) 카드의 특징 몇 줄. 비우면 역할 한 줄 */
+  brief?: string[];
   /** 대사 세트 — 클릭할 때마다 다음 세트 */
   quotes: string[][];
   sections: Section[];
@@ -76,8 +85,8 @@ export interface Subject {
 export interface Person {
   id: string;
   name: string;
-  /** 어느 쪽 인물의 관계인지: A = 첫 번째 subject, B = 두 번째 (노션에서 인물마다 따로 넣는다) */
-  with: "A" | "B";
+  /** 어느 인물과의 관계인지: A = 첫 번째 subject, B = 두 번째, C = 세 번째 (노션에서 인물마다 따로 넣는다) */
+  with: "A" | "B" | "C";
   relation: string;
   image: string;
   md: string;

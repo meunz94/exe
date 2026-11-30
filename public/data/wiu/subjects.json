@@ -1,0 +1,249 @@
+{
+  "subjects": [
+    {
+      "id": "elion",
+      "no": "01",
+      "name": "엘리온 드 벨로아",
+      "big": "ELION DE BELLOA",
+      "label": "Prince",
+      "role": "제국의 황태자, 엘로이즈의 약혼자",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "26"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "186cm"
+        }
+      ],
+      "call": "",
+      "brief": [
+        "제국의 황태자이자, 엘로이즈 발렌티에의 약혼자.",
+        "병석에 누운 황제 대신 국정 대리를 수행하고 있음"
+      ],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": "ELION DE BELLOA의 임시 외형 서술입니다. 키와 체형, 머리색과 눈 색, 평소 옷차림 같은 내용을 두세 문장으로 적는 자리입니다.\n\n두 번째 문단입니다. 문단을 나누면 이렇게 간격을 두고 이어집니다."
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    },
+    {
+      "id": "eloise",
+      "no": "02",
+      "name": "엘로이즈 발렌티에",
+      "big": "ELOISE VALENTIER",
+      "label": "Villain",
+      "role": "발렌티에 공작가의 적녀, 황태자의 약혼자",
+      "color": "",
+      "colorDark": "",
+      "keywords": [
+        "냉정함",
+        "오만함",
+        "현실적"
+      ],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "24"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "168cm"
+        }
+      ],
+      "call": "",
+      "brief": [
+        "발렌티에 공작가의 적녀이자, 황태자의 약혼녀",
+        "검술과 승마에 능하며, 오만하고 냉정한 성정"
+      ],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    },
+    {
+      "id": "lennox",
+      "no": "03",
+      "name": "레녹스 칼베르트",
+      "big": "LENNOX CALVERT",
+      "label": "Boss",
+      "role": "은월상회 상단주",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "39"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "184cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    },
+    {
+      "id": "idel",
+      "no": "04",
+      "name": "이델 로웬",
+      "big": "IDEL ROWEN",
+      "label": "Wizard",
+      "role": "마탑주",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "37"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "182cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    },
+    {
+      "id": "raven",
+      "no": "05",
+      "name": "레이븐 아셀",
+      "big": "RAVEN ASHEL",
+      "label": "Knight",
+      "role": "황실 근위기사단 부단장",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "28"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "189cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    },
+    {
+      "id": "servan",
+      "no": "06",
+      "name": "세르반 아이스헤임",
+      "big": "SERVAN EISHEIM",
+      "label": "Duke",
+      "role": "북부대공",
+      "color": "",
+      "colorDark": "",
+      "keywords": [],
+      "image": "",
+      "specs": [
+        {
+          "k": "AGE",
+          "v": "30"
+        },
+        {
+          "k": "HEIGHT",
+          "v": "194cm"
+        }
+      ],
+      "call": "",
+      "brief": [],
+      "quotes": [],
+      "sections": [
+        {
+          "no": "01",
+          "en": "Profile",
+          "ko": "기본 정보",
+          "md": ""
+        },
+        {
+          "no": "02",
+          "en": "Relationship",
+          "ko": "관계성",
+          "md": ""
+        }
+      ]
+    }
+  ],
+  "people": []
+}

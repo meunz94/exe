@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Figure } from "../components/Figure";
 import ThemeToggle from "../components/ThemeToggle";
 import { useTitle } from "../components/Head";
-import { MobileMenu, SECTIONS } from "../components/Header";
+import { MobileMenu, useSections } from "../components/Header";
 import { PairSwitch } from "../components/PairSwitch";
 import { BgmPlayer } from "../components/BgmPlayer";
 import { useJson } from "../lib/data";
@@ -10,7 +10,7 @@ import { useFeed } from "../lib/feed";
 import { dayOf, isRecent, monthAbbr, pad2 } from "../lib/format";
 import { Link } from "../lib/router";
 import { playNavTick } from "../lib/click";
-import { pairPath, useSite } from "../lib/site";
+import { hasSection, pairPath, useSite } from "../lib/site";
 import type { SubjectsFile } from "../lib/types";
 
 export function Landing() {
@@ -18,6 +18,7 @@ export function Landing() {
   useTitle(pair.name);
   const { subjects } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), { subjects: [], people: [] });
   const feed = useFeed(pair, to);
+  const sections = useSections();
   const [slide, setSlide] = useState(0);
   const [menu, setMenu] = useState(false);
   const lastWheel = useRef(0);
@@ -70,6 +71,9 @@ export function Landing() {
 
   const a = subjects[0];
   const b = subjects[1];
+  // 그림마다 나오는 인물이 다를 수 있다 — 슬라이드의 who 에 적힌 인물만 라벨을 보인다 (비우면 전원)
+  const who = (slides[slide]?.who ?? []).map((w) => w.trim().toLowerCase()).filter(Boolean);
+  const shown = (s: (typeof subjects)[number]) => !who.length || [s.id, s.name, s.big].some((v) => who.includes(v.toLowerCase()));
   const latest = feed[0];
   const cap = slides[slide]?.caption ?? "";
   // 모바일에선 아래 제목을 마지막 단어 앞에서 줄바꿈한다 ("THIS IS" / "ME*"). 글자 크기는 가장 긴 줄 기준.
@@ -136,7 +140,7 @@ export function Landing() {
                 style={{ opacity: i === slide ? 1 : 0, transform: `translateX(${solo ? "-50%" : "-46%"}) translateY(${i === slide ? 0 : i < slide ? -24 : 24}px)` }}
               >
                 {solo ? (
-                  <Figure src={solo} label="[이미지 — 2인]" width={400} height={500} className="ld-fig-solo" />
+                  <Figure src={solo} label="[이미지 — 합본]" width={400} height={500} className="ld-fig-solo" />
                 ) : (
                   <>
                     <Figure src={s.left} label={a ? `[${a.name} · 투명 PNG]` : "[이미지 — 왼쪽]"} width={220} height={500} className="ld-fig-a" />
@@ -161,20 +165,14 @@ export function Landing() {
             </sup>
           </h1>
 
-          {b ? (
-            <span className="ld-label ld-label-b">
-              {b.no} {b.label}
+          {/* 인물 라벨 — 자리는 인물 순서(a·b·c)로 고정, 지금 그림에 없는 인물은 숨긴다 */}
+          {subjects.slice(0, 3).map((s, i) => (
+            <span key={s.id} className={`ld-label ld-label-${"abc"[i]}`} aria-hidden={!shown(s)} style={{ opacity: shown(s) ? 1 : 0 }}>
+              {s.no} {s.label}
               <br />
-              {b.name}
+              {s.name}
             </span>
-          ) : null}
-          {a ? (
-            <span className="ld-label ld-label-a">
-              {a.no} {a.label}
-              <br />
-              {a.name}
-            </span>
-          ) : null}
+          ))}
 
           <div className="ld-abstract">
             <div className="rule-label">
@@ -195,7 +193,7 @@ export function Landing() {
 
         {/* 우측 메뉴 */}
         <nav aria-label="주요 메뉴" className="ld-nav display desktop-only">
-          {SECTIONS.map((s) => (
+          {sections.map((s) => (
             <Link key={s.id} to={to(s.id)} onClick={playNavTick}>
               {s.label}
             </Link>
@@ -218,7 +216,7 @@ export function Landing() {
       <BgmPlayer />
 
       {/* 우하단 — LATEST */}
-      <Link to={latest?.to ?? to("diary")} className="ld-latest">
+      <Link to={latest?.to ?? to(hasSection(pair, "diary") ? "diary" : "log")} className="ld-latest">
         <span className="display ld-latest-k">LATEST</span>
         <span className="display ld-latest-title desktop-only">{latest?.title ?? "[최근 글 제목]"}</span>
         <span className="ld-latest-foot">
