@@ -33,6 +33,13 @@
       "public/images/notion/d6452b22/right.webp"
     ]
   },
+  "4285a6bf-c773-80df-98f8-ddcf5701f208": {
+    "ds": "slides",
+    "edited": "2026-11-30T10:06:00.000Z",
+    "files": [
+      "public/images/notion/5701f208/right.webp"
+    ]
+  },
   "4105a6bf-c773-80b5-b535-c0df8803432b": {
     "ds": "slides",
     "edited": "2026-11-06T13:56:00.000Z",
@@ -45,6 +52,13 @@
     "edited": "2026-11-07T04:19:00.000Z",
     "files": [
       "public/images/notion/f3483d47/right.webp"
+    ]
+  },
+  "4285a6bf-c773-8031-914b-e1a150a4cbfe": {
+    "ds": "slides",
+    "edited": "2026-11-30T10:16:00.000Z",
+    "files": [
+      "public/images/notion/50a4cbfe/right.webp"
     ]
   },
   "4105a6bf-c773-8085-ab48-c65c0c204414": {
@@ -61,11 +75,25 @@
       "public/images/notion/0e43a309/right.webp"
     ]
   },
+  "4285a6bf-c773-8047-9480-ca0bb09448f7": {
+    "ds": "slides",
+    "edited": "2026-11-30T10:16:00.000Z",
+    "files": [
+      "public/images/notion/b09448f7/right.webp"
+    ]
+  },
   "4105a6bf-c773-807a-9838-c8ea200241da": {
     "ds": "slides",
     "edited": "2026-11-07T04:19:00.000Z",
     "files": [
       "public/images/notion/200241da/right.webp"
+    ]
+  },
+  "4285a6bf-c773-8058-9158-eb80096cf515": {
+    "ds": "slides",
+    "edited": "2026-11-30T10:16:00.000Z",
+    "files": [
+      "public/images/notion/096cf515/right.webp"
     ]
   },
   "4105a6bf-c773-818f-9a76-f1d3edad0339": {
@@ -287,8 +315,10 @@
   },
   "4285a6bf-c773-81e3-bb5b-ef21d6b980ed": {
     "ds": "subjects",
-    "edited": "2026-11-30T09:28:00.000Z",
-    "files": [],
+    "edited": "2026-11-30T10:17:00.000Z",
+    "files": [
+      "public/images/notion/d6b980ed/portrait.webp"
+    ],
     "data": {
       "id": "elion",
       "no": "01",
@@ -303,7 +333,7 @@
         "공정함",
         "권위적"
       ],
-      "image": "",
+      "image": "/images/notion/d6b980ed/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -316,8 +346,7 @@
       ],
       "call": "",
       "brief": [
-        "제국의 황태자이자 국정 대리",
-        "엘로이즈 발렌티에의 약혼자"
+        "제국의 황태자이자, 엘로이즈의 약혼자"
       ],
       "quotes": [],
       "sections": [
@@ -548,8 +577,10 @@
   },
   "4285a6bf-c773-811f-993a-e2c3ece8f790": {
     "ds": "subjects",
-    "edited": "2026-11-30T09:23:00.000Z",
-    "files": [],
+    "edited": "2026-11-30T10:17:00.000Z",
+    "files": [
+      "public/images/notion/ece8f790/portrait.webp"
+    ],
     "data": {
       "id": "eloise",
       "no": "02",
@@ -564,7 +595,7 @@
         "오만함",
         "현실적"
       ],
-      "image": "",
+      "image": "/images/notion/ece8f790/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -577,8 +608,7 @@
       ],
       "call": "",
       "brief": [
-        "발렌티에 공작가의 적녀",
-        "황태자의 약혼녀"
+        "발렌티에 공작가의 적녀이자, 황태자의 약혼녀"
       ],
       "quotes": [],
       "sections": [
@@ -633,8 +663,10 @@
   },
   "4285a6bf-c773-81fd-8dce-d4bf2b0d6fdc": {
     "ds": "subjects",
-    "edited": "2026-11-30T09:27:00.000Z",
-    "files": [],
+    "edited": "2026-11-30T10:18:00.000Z",
+    "files": [
+      "public/images/notion/2b0d6fdc/portrait.webp"
+    ],
     "data": {
       "id": "lennox",
       "no": "03",
@@ -648,7 +680,7 @@
         "여유로운",
         "계산적인"
       ],
-      "image": "",
+      "image": "/images/notion/2b0d6fdc/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -661,7 +693,7 @@
       ],
       "call": "",
       "brief": [
-        "은월 상회 상단주"
+        "은월 상회 상단주, 공작가의 채권자"
       ],
       "quotes": [],
       "sections": [
@@ -682,8 +714,10 @@
   },
   "4285a6bf-c773-80ca-bcae-f95c8a91a627": {
     "ds": "subjects",
-    "edited": "2026-11-30T09:25:00.000Z",
-    "files": [],
+    "edited": "2026-11-30T09:43:00.000Z",
+    "files": [
+      "public/images/notion/8a91a627/portrait.webp"
+    ],
     "data": {
       "id": "idel",
       "no": "04",
@@ -698,7 +732,7 @@
         "흥미본위",
         "천재"
       ],
-      "image": "",
+      "image": "/images/notion/8a91a627/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -732,8 +766,10 @@
   },
   "4285a6bf-c773-808d-80e7-f9bcbcfd420d": {
     "ds": "subjects",
-    "edited": "2026-11-30T09:29:00.000Z",
-    "files": [],
+    "edited": "2026-11-30T09:44:00.000Z",
+    "files": [
+      "public/images/notion/bcfd420d/portrait.webp"
+    ],
     "data": {
       "id": "raven",
       "no": "05",
@@ -748,7 +784,7 @@
         "맹목적",
         "자격지심"
       ],
-      "image": "",
+      "image": "/images/notion/bcfd420d/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -782,8 +818,10 @@
   },
   "4285a6bf-c773-8097-b882-c688f2fa59f6": {
     "ds": "subjects",
-    "edited": "2026-11-30T09:28:00.000Z",
-    "files": [],
+    "edited": "2026-11-30T09:44:00.000Z",
+    "files": [
+      "public/images/notion/f2fa59f6/portrait.webp"
+    ],
     "data": {
       "id": "servan",
       "no": "06",
@@ -797,7 +835,7 @@
         "실용적",
         "안정형"
       ],
-      "image": "",
+      "image": "/images/notion/f2fa59f6/portrait.webp",
       "specs": [
         {
           "k": "AGE",

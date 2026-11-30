@@ -141,7 +141,32 @@
     "abstractSub": "임시 초록 부제",
     "synopsis": "",
     "subjectsLine": "엘리온 드 벨로아 X 엘로이즈 발렌티에",
-    "slides": [],
+    "slides": [
+      {
+        "left": "",
+        "right": "/images/notion/5701f208/right.webp",
+        "caption": "",
+        "who": []
+      },
+      {
+        "left": "",
+        "right": "/images/notion/50a4cbfe/right.webp",
+        "caption": "",
+        "who": []
+      },
+      {
+        "left": "",
+        "right": "/images/notion/b09448f7/right.webp",
+        "caption": "",
+        "who": []
+      },
+      {
+        "left": "",
+        "right": "/images/notion/096cf515/right.webp",
+        "caption": "",
+        "who": []
+      }
+    ],
     "portalImage": "",
     "portalText": "이 세계는 처음부터, 그렇게 믿도록 쓰였으니까.",
     "sections": [
