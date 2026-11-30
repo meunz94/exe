@@ -7,9 +7,13 @@
       "big": "ELION DE BELLOA",
       "label": "Prince",
       "role": "제국의 황태자, 엘로이즈의 약혼자",
-      "color": "",
-      "colorDark": "",
-      "keywords": [],
+      "color": "#3299DE",
+      "colorDark": "#3299DE",
+      "keywords": [
+        "통제광",
+        "공정함",
+        "권위적"
+      ],
       "image": "",
       "specs": [
         {
@@ -23,8 +27,8 @@
       ],
       "call": "",
       "brief": [
-        "제국의 황태자이자, 엘로이즈 발렌티에의 약혼자.",
-        "병석에 누운 황제 대신 국정 대리를 수행하고 있음"
+        "제국의 황태자이자 국정 대리",
+        "엘로이즈 발렌티에의 약혼자"
       ],
       "quotes": [],
       "sections": [
@@ -49,8 +53,8 @@
       "big": "ELOISE VALENTIER",
       "label": "Villain",
       "role": "발렌티에 공작가의 적녀, 황태자의 약혼자",
-      "color": "",
-      "colorDark": "",
+      "color": "#32419E",
+      "colorDark": "#32419E",
       "keywords": [
         "냉정함",
         "오만함",
@@ -69,8 +73,8 @@
       ],
       "call": "",
       "brief": [
-        "발렌티에 공작가의 적녀이자, 황태자의 약혼녀",
-        "검술과 승마에 능하며, 오만하고 냉정한 성정"
+        "발렌티에 공작가의 적녀",
+        "황태자의 약혼녀"
       ],
       "quotes": [],
       "sections": [
@@ -95,9 +99,12 @@
       "big": "LENNOX CALVERT",
       "label": "Boss",
       "role": "은월상회 상단주",
-      "color": "",
-      "colorDark": "",
-      "keywords": [],
+      "color": "#8B8B8B",
+      "colorDark": "#8B8B8B",
+      "keywords": [
+        "여유로운",
+        "계산적인"
+      ],
       "image": "",
       "specs": [
         {
@@ -110,7 +117,9 @@
         }
       ],
       "call": "",
-      "brief": [],
+      "brief": [
+        "은월 상회 상단주"
+      ],
       "quotes": [],
       "sections": [
         {
@@ -134,9 +143,13 @@
       "big": "IDEL ROWEN",
       "label": "Wizard",
       "role": "마탑주",
-      "color": "",
-      "colorDark": "",
-      "keywords": [],
+      "color": "#8647EC",
+      "colorDark": "#8647EC",
+      "keywords": [
+        "괴짜",
+        "흥미본위",
+        "천재"
+      ],
       "image": "",
       "specs": [
         {
@@ -149,7 +162,9 @@
         }
       ],
       "call": "",
-      "brief": [],
+      "brief": [
+        "마탑의 주인"
+      ],
       "quotes": [],
       "sections": [
         {
@@ -173,9 +188,13 @@
       "big": "RAVEN ASHEL",
       "label": "Knight",
       "role": "황실 근위기사단 부단장",
-      "color": "",
-      "colorDark": "",
-      "keywords": [],
+      "color": "#AD525B",
+      "colorDark": "#AD525B",
+      "keywords": [
+        "충성심",
+        "맹목적",
+        "자격지심"
+      ],
       "image": "",
       "specs": [
         {
@@ -188,7 +207,9 @@
         }
       ],
       "call": "",
-      "brief": [],
+      "brief": [
+        "황실 근위기사단 부단장"
+      ],
       "quotes": [],
       "sections": [
         {
@@ -212,9 +233,12 @@
       "big": "SERVAN EISHEIM",
       "label": "Duke",
       "role": "북부대공",
-      "color": "",
-      "colorDark": "",
-      "keywords": [],
+      "color": "#5B7A90",
+      "colorDark": "#5B7A90",
+      "keywords": [
+        "실용적",
+        "안정형"
+      ],
       "image": "",
       "specs": [
         {
@@ -227,7 +251,9 @@
         }
       ],
       "call": "",
-      "brief": [],
+      "brief": [
+        "북부대공"
+      ],
       "quotes": [],
       "sections": [
         {
