@@ -117,8 +117,7 @@
     "portalImage": "",
     "portalText": "사랑은 논문을 타고…",
     "sections": [
-      "profile",
-      "timeline",
+      "profile2",
       "log"
     ],
     "relation": {
@@ -146,25 +145,37 @@
         "left": "",
         "right": "/images/notion/5701f208/right.webp",
         "caption": "",
-        "who": []
+        "who": [
+          "elion",
+          "eloise"
+        ]
       },
       {
         "left": "",
         "right": "/images/notion/50a4cbfe/right.webp",
         "caption": "",
-        "who": []
+        "who": [
+          "lennox",
+          "eloise"
+        ]
       },
       {
         "left": "",
         "right": "/images/notion/b09448f7/right.webp",
         "caption": "",
-        "who": []
+        "who": [
+          "elion",
+          "eloise"
+        ]
       },
       {
         "left": "",
         "right": "/images/notion/096cf515/right.webp",
         "caption": "",
-        "who": []
+        "who": [
+          "lennox",
+          "eloise"
+        ]
       }
     ],
     "portalImage": "",
