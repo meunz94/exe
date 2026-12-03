@@ -1125,6 +1125,20 @@
       "_storyPages": []
     }
   },
+  "42b5a6bf-c773-8039-8d2c-d3faff28ec0f": {
+    "ds": "timeline",
+    "edited": "2026-12-03T08:15:00.000Z",
+    "files": [],
+    "data": {
+      "id": "ch-ff28ec0f",
+      "day": "DAY+01",
+      "major": false,
+      "title": "다시, 사냥대회",
+      "body": "",
+      "scenes": [],
+      "_storyPages": []
+    }
+  },
   "4105a6bf-c773-810d-b0c5-cafd7ab87b17": {
     "ds": "diary",
     "edited": "2026-11-09T00:16:00.000Z",
