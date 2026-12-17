@@ -109,22 +109,20 @@
     "titleBottom": "MARS",
     "accent": "#764AA4",
     "accentDark": "#DF6E41",
-    "abstractTitle": "임시 초록 제목",
-    "abstractSub": "임시 초록 부제",
+    "abstractTitle": "",
+    "abstractSub": "",
     "synopsis": "",
     "subjectsLine": "루이 브로되르 X 멜라니 리지웨이 X 뤼크 브로되르",
     "slides": [],
-    "portalImage": "",
+    "portalImage": "/images/notion/576a8078/portal.webp",
     "portalText": "사랑은 논문을 타고…",
     "sections": [
       "profile2",
       "log"
     ],
     "relation": {
-      "keywords": [
-        "양날개"
-      ],
-      "text": "가자, 화성으로!"
+      "keywords": [],
+      "text": ""
     },
     "shelved": true
   },
@@ -140,7 +138,7 @@
     "abstractTitle": "이 세계는 불공평하다",
     "abstractSub": "차가운 물속에서야 깨달았다. 내가 살아온 세계가 한 권의 소설이고, 나는 버려질 악역이라는 걸.",
     "synopsis": "",
-    "subjectsLine": "NPC X 엘로이즈 발렌티에",
+    "subjectsLine": "엘리온 드 벨로아 · 레녹스 칼베르트 위주",
     "slides": [
       {
         "left": "",
@@ -179,11 +177,37 @@
         ]
       }
     ],
-    "portalImage": "",
+    "portalImage": "/images/notion/a768c991/portal.webp",
     "portalText": "이 세계는 처음부터, 그렇게 믿도록 쓰였으니까.",
     "sections": [
       "profile2",
       "timeline",
+      "log"
+    ],
+    "relation": {
+      "keywords": [],
+      "text": ""
+    },
+    "shelved": true
+  },
+  {
+    "id": "har",
+    "code": "HA",
+    "name": "THE HERO HAS ALREADY RETURNED",
+    "tagline": "",
+    "titleTop": "The Hero has",
+    "titleBottom": "Already Returned",
+    "accent": "#1821CF",
+    "accentDark": "#6DEE00",
+    "abstractTitle": "영웅은 이미 귀환했다",
+    "abstractSub": "나는 5년 전, 세상을 구하고 죽었다.",
+    "synopsis": "",
+    "subjectsLine": "도재경 · 차연우 · 신이현 위주",
+    "slides": [],
+    "portalImage": "/images/notion/4a4eec21/portal.webp",
+    "portalText": "",
+    "sections": [
+      "profile2",
       "log"
     ],
     "relation": {
