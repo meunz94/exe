@@ -292,8 +292,10 @@
   },
   "4285a6bf-c773-812e-9951-d4ae569dde55": {
     "ds": "subjects",
-    "edited": "2026-12-02T07:27:00.000Z",
-    "files": [],
+    "edited": "2026-12-17T09:15:00.000Z",
+    "files": [
+      "public/images/notion/569dde55/portrait.webp"
+    ],
     "data": {
       "id": "luc",
       "no": "01",
@@ -304,7 +306,7 @@
       "color": "",
       "colorDark": "",
       "keywords": [],
-      "image": "",
+      "image": "/images/notion/569dde55/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -317,8 +319,7 @@
       ],
       "call": "인물 B: A가 B를 부르는 호칭\n인물 C: A가 C를 부르는 호칭",
       "brief": [
-        "임시 특징 한 줄 — 직업이나 배경",
-        "임시 특징 두 번째 줄 — 성격"
+        "제3돔 후방 연구소 소속 선임 연구원 / 루이 브로되르의 형, 심각한 브라더 콤플렉스"
       ],
       "quotes": [],
       "sections": []
@@ -554,8 +555,10 @@
   },
   "4285a6bf-c773-816c-8df1-ef59d29a826e": {
     "ds": "subjects",
-    "edited": "2026-12-02T07:28:00.000Z",
-    "files": [],
+    "edited": "2026-12-17T09:15:00.000Z",
+    "files": [
+      "public/images/notion/d29a826e/portrait.webp"
+    ],
     "data": {
       "id": "melanie",
       "no": "02",
@@ -566,7 +569,7 @@
       "color": "",
       "colorDark": "",
       "keywords": [],
-      "image": "",
+      "image": "/images/notion/d29a826e/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -579,8 +582,7 @@
       ],
       "call": "인물 A: B가 A를 부르는 호칭\n인물 C: B가 C를 부르는 호칭",
       "brief": [
-        "임시 특징 한 줄 — 직업이나 배경",
-        "임시 특징 두 번째 줄 — 성격"
+        "제3돔 후방 연구소 소속 일반 연구원 / 한국계 미국인, 현재 박사 과정 진행 중"
       ],
       "quotes": [],
       "sections": []
@@ -640,8 +642,10 @@
   },
   "4285a6bf-c773-81cf-ad9b-d212ede83fad": {
     "ds": "subjects",
-    "edited": "2026-12-02T07:28:00.000Z",
-    "files": [],
+    "edited": "2026-12-17T09:15:00.000Z",
+    "files": [
+      "public/images/notion/ede83fad/portrait.webp"
+    ],
     "data": {
       "id": "louis",
       "no": "03",
@@ -652,7 +656,7 @@
       "color": "",
       "colorDark": "",
       "keywords": [],
-      "image": "",
+      "image": "/images/notion/ede83fad/portrait.webp",
       "specs": [
         {
           "k": "AGE",
@@ -665,8 +669,7 @@
       ],
       "call": "인물 A: C가 A를 부르는 호칭\n인물 B: C가 B를 부르는 호칭",
       "brief": [
-        "임시 특징 한 줄 — 직업이나 배경",
-        "임시 특징 두 번째 줄 — 성격"
+        "컨소시엄 제1전진조사대 의무관 겸 현장 해부·표본 채취 담당 / 뤼크 브로되르의 동생, 화성에서 취업 사기를 당해 억울함 폭발"
       ],
       "quotes": [],
       "sections": []
