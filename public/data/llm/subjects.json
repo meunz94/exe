@@ -3,13 +3,17 @@
     {
       "id": "luc",
       "no": "01",
-      "name": "Luc Brodeur",
-      "big": "A",
+      "name": "뤼크 브로되르",
+      "big": "Luc  Brodeur",
       "label": "First",
       "role": "",
       "color": "",
       "colorDark": "",
-      "keywords": [],
+      "keywords": [
+        "여유로운",
+        "계산적인",
+        "표리부동"
+      ],
       "image": "/images/notion/569dde55/portrait.webp",
       "specs": [
         {
@@ -31,13 +35,17 @@
     {
       "id": "melanie",
       "no": "02",
-      "name": "Melanie Ridgway",
-      "big": "B",
+      "name": "멜라니 리지웨이",
+      "big": "Melanie Ridgway",
       "label": "???",
       "role": "",
       "color": "",
       "colorDark": "",
-      "keywords": [],
+      "keywords": [
+        "괴짜",
+        "마이웨이",
+        "차분함"
+      ],
       "image": "/images/notion/d29a826e/portrait.webp",
       "specs": [
         {
@@ -59,13 +67,17 @@
     {
       "id": "louis",
       "no": "03",
-      "name": "Louis Brodeur",
-      "big": "C",
+      "name": "루이 브로되르",
+      "big": "Louis Brodeur",
       "label": "Second",
       "role": "",
       "color": "",
       "colorDark": "",
-      "keywords": [],
+      "keywords": [
+        "천재",
+        "성급함",
+        "제멋대로"
+      ],
       "image": "/images/notion/ede83fad/portrait.webp",
       "specs": [
         {
