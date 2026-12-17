@@ -23,6 +23,7 @@ import { Au } from "./pages/Au";
 import { AuChips } from "./pages/AuChips";
 import { Gallery } from "./pages/Gallery";
 import { Links } from "./pages/Links";
+import { ShelfEntry } from "./pages/Shelf";
 
 export default function App() {
   const [site, setSite] = useState<Site | null>(null);
@@ -55,12 +56,15 @@ export default function App() {
 
 function Shell() {
   const { route } = useRouter();
-  const { pair, theme } = useSite();
+  const { pair, theme, shelved } = useSite();
   const accent = theme === "dark" ? pair.accentDark : pair.accent;
   // BGM 은 앱 전체에서 하나 — 페이지를 옮겨도 이어지고, 페어가 바뀌면 그 페어의 목록으로 넘어간다
   const playlist = useJson<Track[]>(pairPath(pair, "playlist.json"), []);
 
   let page: React.ReactNode;
+  // 모음집에 넣은 페어의 홈은 한 장뿐 — 로그 주소만 그 로그를 열고, 나머지 주소(예전 메뉴 주소 포함)는 전부 그 한 장이다
+  if (shelved) page = route.section === "log" && route.id ? <LogView id={route.id} /> : <ShelfEntry key={pair.id} />;
+  else
   // 이 홈에 없는 메뉴의 주소로 들어오면 없는 페이지
   switch (route.section && !hasSection(pair, route.section) ? "404" : route.section) {
     case "":
@@ -100,8 +104,8 @@ function Shell() {
   return (
     <BgmProvider tracks={playlist}>
       <PairRippleProvider>
-        <div className="app" style={{ "--accent": accent } as React.CSSProperties} data-section={route.section || "landing"}>
-          <PageFade routeKey={`${route.pairId}/${route.section}/${route.id}`} path={route.path}>
+        <div className="app" style={{ "--accent": accent } as React.CSSProperties} data-section={shelved ? "shelf" : route.section || "landing"}>
+          <PageFade routeKey={shelved && route.section !== "log" ? route.pairId : `${route.pairId}/${route.section}/${route.id}`} path={route.path}>
             {page}
           </PageFade>
         </div>

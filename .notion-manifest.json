@@ -11,12 +11,12 @@
   },
   "4285a6bf-c773-8170-bd20-dd31576a8078": {
     "ds": "pairs",
-    "edited": "2026-12-02T06:36:00.000Z",
+    "edited": "2026-12-17T08:10:00.000Z",
     "files": []
   },
   "4285a6bf-c773-8142-a7cd-ca59a768c991": {
     "ds": "pairs",
-    "edited": "2026-12-03T08:37:00.000Z",
+    "edited": "2026-12-17T08:10:00.000Z",
     "files": []
   },
   "4105a6bf-c773-80e3-8f42-c9929d7a6c52": {
@@ -1129,20 +1129,6 @@
           ]
         }
       ],
-      "_storyPages": []
-    }
-  },
-  "42b5a6bf-c773-8039-8d2c-d3faff28ec0f": {
-    "ds": "timeline",
-    "edited": "2026-12-03T08:15:00.000Z",
-    "files": [],
-    "data": {
-      "id": "ch-ff28ec0f",
-      "day": "DAY+01",
-      "major": false,
-      "title": "다시, 사냥대회",
-      "body": "",
-      "scenes": [],
       "_storyPages": []
     }
   },

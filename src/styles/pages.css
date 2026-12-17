@@ -3302,3 +3302,67 @@ html[data-theme="dark"] .lbl-photo img {
     max-height: calc(100vh - 200px);
   }
 }
+
+/* =========================================================== Shelf (모음집에 넣은 페어의 홈 한 장) */
+/* 제목 · 프로필 카드 줄 · 로그가 한 폭(카드 줄의 폭)에 선다 */
+.sh-entry {
+  width: min(100%, calc(460px * var(--cols) + clamp(16px, 2.4vw, 32px) * (var(--cols) - 1)));
+  margin: 0 auto;
+}
+/* 이름 아래로 간단 프로필이 바로 이어진다 */
+.sh-entry-head {
+  padding-bottom: 0;
+}
+.sh-entry-head .page-title {
+  font-weight: 600;
+}
+/* Profile[n] 제목이 카드 줄 위에 선다 */
+.sh-h2.sh-h2-profile {
+  padding-top: 48px;
+}
+.sh-entry .pf2-grid {
+  padding-top: 0;
+}
+.sh-entry .pf2-synopsis {
+  width: 100%;
+}
+.sh-logs {
+  padding-top: 56px;
+}
+.pf2-synopsis + .sh-logs {
+  padding-top: 0;
+}
+.sh-h2 {
+  padding: 8px 0 28px;
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.sh-h2 sup {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  vertical-align: top;
+}
+@media (max-width: 720px) {
+  .sh-logs {
+    padding-top: 64px;
+  }
+  .pf2-synopsis + .sh-logs {
+    padding-top: 24px;
+  }
+  .sh-h2.sh-h2-profile {
+    padding-top: 28px;
+  }
+  .sh-entry .pf2-grid {
+    padding-top: 8px;
+  }
+  .sh-h2 {
+    padding: 0 0 10px;
+    font-size: 30px;
+  }
+  .sh-h2 sup {
+    font-size: 10px;
+  }
+}

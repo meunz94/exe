@@ -12,7 +12,7 @@ import { publicUrl } from "../lib/url";
 
 /** § 04 Log — 뷰어 (사진 유무에 따라 figure 생략) */
 export function LogView({ id }: { id: string }) {
-  const { pair, to } = useSite();
+  const { pair, to, shelved } = useSite();
   const logs = useJson<LogMeta[]>(pairPath(pair, "logs.json"), []);
   const { subjects } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), { subjects: [], people: [] });
   const idx = logs.findIndex((l) => l.id === id || String(l.no) === id);
@@ -27,7 +27,8 @@ export function LogView({ id }: { id: string }) {
 
   return (
     <div className="page log-view">
-      <Header back={{ to: to("log"), label: "Log" }} />
+      {/* 모음집에 넣은 페어는 로그 목록이 홈 한 장 안에 있다 */}
+      <Header back={{ to: shelved ? to() : to("log"), label: "Log" }} />
       {l ? (
         <article className="lv">
           <div className="lv-head">

@@ -20,8 +20,9 @@ export const SECTIONS: { id: string; label: string; ko: string }[] = [
 
 /** 지금 홈이 쓰는 메뉴만 — 번호는 남은 것끼리 다시 매겨진다 */
 export function useSections() {
-  const { pair } = useSite();
-  return SECTIONS.filter((s) => hasSection(pair, s.id));
+  const { pair, shelved } = useSite();
+  // 모음집에 넣은 페어의 홈은 한 장뿐이라 메뉴가 없다
+  return shelved ? [] : SECTIONS.filter((s) => hasSection(pair, s.id));
 }
 
 /**
@@ -30,7 +31,7 @@ export function useSections() {
  * 모바일에선 메뉴가 Menu 버튼 → 전체 화면 목록으로 바뀐다.
  */
 export function Header({ right, back }: { right?: React.ReactNode; back?: { to: string; label: string } }) {
-  const { pair, to, theme, toggleTheme } = useSite();
+  const { pair, to, theme, toggleTheme, shelved } = useSite();
   const { route, back: goBack } = useRouter();
   const [open, setOpen] = useState(false);
   const sections = useSections();
@@ -42,6 +43,45 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
     };
   }, [open]);
 
+  const backLink = back ? (
+    <Link
+      to={back.to}
+      className="hdr-back mono"
+      onClick={(e) => {
+        // 보던 목록(페이지·필터·스크롤)으로 돌아간다. 직접 링크로 들어왔으면 목록 첫 화면
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        goBack(back.to);
+      }}
+    >
+      ← {back.label}
+    </Link>
+  ) : null;
+
+  // 모음집에 넣은 페어 — 홈이 한 장뿐이라 브랜드 링크도 메뉴도 없다.
+  // 랜딩과 같은 자리 배치: 가운데 밝기 토글, 오른쪽 HOMES. 음악은 왼쪽.
+  // 좁은 화면에서는 다른 홈처럼 셋 다 Menu 안으로 들어간다
+  if (shelved)
+    return (
+      <>
+        <header className="hdr hdr-shelved">
+          <span className="hdr-brand-wrap">
+            <BgmPlayer compact className="desktop-only" />
+            {/* 좁은 화면: 왼쪽에 굵은 화살표(홈 포탈로). 로그 화면에서는 그 자리에 ← Log 가 선다 */}
+            {backLink ?? <PairSwitch arrow className="mobile-only" />}
+          </span>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} className="desktop-only" />
+          <span className="hdr-right desktop-only">
+            <PairSwitch />
+          </span>
+          <button type="button" className="hdr-menu display mobile-only" onClick={() => setOpen(true)}>
+            Menu
+          </button>
+        </header>
+        {open ? <MobileMenu onClose={() => setOpen(false)} /> : null}
+      </>
+    );
+
   return (
     <>
       <header className="hdr">
@@ -49,20 +89,7 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
           <Link to={to()} className="hdr-brand display wide">
             {pair.name}
           </Link>
-          {back ? (
-            <Link
-              to={back.to}
-              className="hdr-back mono"
-              onClick={(e) => {
-                // 보던 목록(페이지·필터·스크롤)으로 돌아간다. 직접 링크로 들어왔으면 목록 첫 화면
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                e.preventDefault();
-                goBack(back.to);
-              }}
-            >
-              ← {back.label}
-            </Link>
-          ) : null}
+          {backLink}
         </span>
         <nav aria-label="주요 메뉴" className="hdr-nav desktop-only">
           {sections.map((s) => (
@@ -87,7 +114,7 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
 }
 
 export function MobileMenu({ onClose }: { onClose: () => void }) {
-  const { pair, to, theme, toggleTheme } = useSite();
+  const { pair, to, theme, toggleTheme, shelved } = useSite();
   const { route } = useRouter();
   const sections = useSections();
   // 페이지 전환 애니메이션(transform)이 걸린 조상 안에서는 fixed 가 뷰포트 기준이 아니게 되므로 body 로 꺼낸다.
@@ -105,7 +132,7 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
         </button>
       </header>
       <h1 className="mmenu-title display wide">
-        {pair.abstractTitle}
+        {pair.abstractTitle || pair.name}
         <span className="accent">.</span>
       </h1>
       <nav aria-label="주요 메뉴" className="mmenu-nav">
@@ -132,7 +159,8 @@ export function MobileMenu({ onClose }: { onClose: () => void }) {
           );
         })}
       </nav>
-      <PairSwitch className="mmenu-pair" onClick={onClose} />
+      {/* 모음집에 넣은 페어는 헤더의 화살표가 홈 포탈 입구라 메뉴 안에는 두지 않는다 */}
+      {shelved ? null : <PairSwitch className="mmenu-pair" onClick={onClose} />}
     </div>,
     document.body,
   );

@@ -16,14 +16,25 @@ import { publicUrl } from "../lib/url";
  * 자세한 프로필(`profile`)도 있는 홈이면 펼친 자리에서(본문이 없으면 카드에서 바로) 그 인물 상세로 이어진다.
  */
 export function Profile2({ id = "" }: { id?: string }) {
-  const { pair, to } = useSite();
+  const { pair } = useSite();
   useTitle(`Profile — ${pair.name}`);
+  return (
+    <div className="page profile2">
+      <Header />
+      <Profile2Body id={id} />
+    </div>
+  );
+}
+
+/** 간단 프로필의 본문(카드 줄 + 시놉시스). 모음집 항목 페이지도 이것을 그대로 쓴다 — 거기서는 자세한 프로필로 가는 링크가 없다(link=false) */
+export function Profile2Body({ id = "", link = true }: { id?: string; link?: boolean }) {
+  const { pair, to } = useSite();
   const { subjects } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), {
     subjects: [],
     people: [],
   });
   const colors = useSubjectColors(subjects);
-  const detail = hasSection(pair, "profile");
+  const detail = link && hasSection(pair, "profile");
   const synopsis = pair.synopsis || pair.relation.text;
   // 주소가 /profile2/<인물 ID> 면 그 인물이 펼쳐진 채로 열린다
   const [openId, setOpenId] = useState<string | null>(id || null);
@@ -89,8 +100,7 @@ export function Profile2({ id = "" }: { id?: string }) {
   ) : null;
 
   return (
-    <div className="page profile2">
-      <Header />
+    <>
       <section
         className="pf2-grid"
         style={{ "--n": Math.min(3, Math.max(1, subjects.length)) } as React.CSSProperties /* 한 줄에 최대 3명 */}
@@ -174,6 +184,6 @@ export function Profile2({ id = "" }: { id?: string }) {
           <p>{synopsis}</p>
         </section>
       ) : null}
-    </div>
+    </>
   );
 }

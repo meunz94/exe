@@ -125,7 +125,8 @@
         "양날개"
       ],
       "text": "가자, 화성으로!"
-    }
+    },
+    "shelved": true
   },
   {
     "id": "wiu",
@@ -188,6 +189,7 @@
     "relation": {
       "keywords": [],
       "text": ""
-    }
+    },
+    "shelved": true
   }
 ]

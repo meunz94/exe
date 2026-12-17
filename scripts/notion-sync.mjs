@@ -160,6 +160,28 @@ const pairOf = (page) => {
   return pairs[0]?.id ?? "";
 };
 
+/**
+ * 모음집에 넣은 페어는 프로필(인물)과 로그만 쓴다.
+ * 타임라인·스토리·일기·AU·갤러리는 노션에 그대로 두되 사이트에는 내려받지 않는다 (메뉴에서만 가리면 파일은 그대로 배포된다).
+ * 기본 페어는 체크돼 있어도 보통 홈이다.
+ */
+const lightPairs = () => {
+  const def = pairs.find((p) => p._default) ?? pairs[0];
+  return pairs.filter((p) => p !== def && p.shelved).map((p) => p.id);
+};
+const heavy = (page) => !lightPairs().includes(pairOf(page));
+/** 모음집으로 옮기기 전에 내려받아 둔 목록 파일을 지운다 (md·이미지는 cleanTree 가 지운다) */
+function pruneLight() {
+  for (const id of lightPairs())
+    for (const f of ["timeline.json", "stories.json", "diary.json", "au.json", "gallery.json"]) {
+      const abs = path.resolve("public", "data", id, f);
+      if (fs.existsSync(abs)) {
+        fs.rmSync(abs);
+        console.log(`  - 삭제: public/data/${id}/${f}`);
+      }
+    }
+}
+
 /** 페어 값이 적혀 있는데 그런 페어가 없으면(ID 를 바꾸는 중 등) true — 첫 번째 페어로 섞여 들어가지 않게 건너뛴다 */
 const orphan = (page) => {
   const v = getSelect(page, "페어") || getText(page, "페어");
@@ -192,6 +214,8 @@ async function syncPairs() {
       portalText: getText(page, "포탈소개"),
       sections: getMultiSelect(page, "메뉴").map((v) => v.trim().toLowerCase()).filter(Boolean),
       relation: { keywords: getMultiSelect(page, "관계키워드"), text: getText(page, "관계설명") },
+      // 모음집에 넣은 페어 — 홈 포탈에서 카드 대신 목록 한 줄, 홈은 한 장(간단 프로필 · 로그)
+      ...(getCheckbox(page, "모음집") ? { shelved: true } : {}),
       _default: getCheckbox(page, "기본"),
     });
     record(page, "pairs", files);
@@ -395,7 +419,7 @@ const storyIdByPage = new Map();
 const chapterByStoryPage = new Map();
 
 async function syncTimeline() {
-  const rows = await queryAll(dbs.timeline, { sorts: CREATED_ASC });
+  const rows = (await queryAll(dbs.timeline, { sorts: CREATED_ASC })).filter(heavy);
   // 정렬은 노션 생성 순 (query 의 created_time 오름차순)
   const byPair = Object.fromEntries(pairIds().map((id) => [id, []]));
   for (const page of rows) {
@@ -421,7 +445,7 @@ async function syncTimeline() {
     const ids = new Set((_storyPages ?? []).map((id) => storyIdByPage.get(id)).filter(Boolean));
     byPair[pair]?.push({ ...rest, stories: [...ids].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) });
   }
-  for (const [pair, data] of Object.entries(byPair)) writeJson(rel("public", "data", pair, "timeline.json"), data);
+  for (const [pair, data] of Object.entries(byPair)) if (!lightPairs().includes(pair)) writeJson(rel("public", "data", pair, "timeline.json"), data);
   console.log(`✓ 타임라인 ${rows.length}건`);
 }
 
@@ -470,7 +494,7 @@ const pageStart = (p) => {
 };
 
 async function syncStories() {
-  const rows = await queryAll(dbs.stories, { sorts: CREATED_ASC });
+  const rows = (await queryAll(dbs.stories, { sorts: CREATED_ASC })).filter(heavy);
   // 파일 이름(= URL id): 권 하나에 한 편이면 vol-1, 여러 편이면 쪽 시작값 순으로 vol-1-1, vol-1-2 …
   const groups = new Map();
   for (const page of rows) {
@@ -519,7 +543,7 @@ const diaryIdByPage = new Map();
 const diaryPairByPage = new Map();
 
 async function syncDiary() {
-  const rows = await queryAll(dbs.diary, { ...PUBLISHED, sorts: CREATED_ASC });
+  const rows = (await queryAll(dbs.diary, { ...PUBLISHED, sorts: CREATED_ASC })).filter(heavy);
   // 일기는 번호 속성이 없다 — 날짜순(같은 날짜면 생성순)으로 1 부터 매긴다
   rows.sort((a, b) => getDate(a, "날짜").localeCompare(getDate(b, "날짜")) || a.created_time.localeCompare(b.created_time));
   const counters = {};
@@ -684,7 +708,7 @@ function parseAuBody(md) {
  * 칩 라벨 이미지는 public/images/chips/<ID>.webp 에 두면 자동으로 쓰인다.
  */
 async function syncAu() {
-  const rows = await queryAll(dbs.au, { ...PUBLISHED, sorts: CREATED_ASC });
+  const rows = (await queryAll(dbs.au, { ...PUBLISHED, sorts: CREATED_ASC })).filter(heavy);
   const byPair = Object.fromEntries(pairIds().map((id) => [id, []]));
   for (const page of rows) {
     const pair = pairOf(page);
@@ -715,7 +739,7 @@ async function syncAu() {
     }
     byPair[pair]?.push(data);
   }
-  for (const [pair, data] of Object.entries(byPair)) writeJson(rel("public", "data", pair, "au.json"), data);
+  for (const [pair, data] of Object.entries(byPair)) if (!lightPairs().includes(pair)) writeJson(rel("public", "data", pair, "au.json"), data);
   console.log(`✓ AU ${rows.length}건`);
 }
 
@@ -744,7 +768,7 @@ async function syncLinks() {
 }
 
 async function syncGallery() {
-  const rows = await queryAll(dbs.gallery, { ...PUBLISHED, sorts: CREATED_ASC });
+  const rows = (await queryAll(dbs.gallery, { ...PUBLISHED, sorts: CREATED_ASC })).filter(heavy);
   const byPair = Object.fromEntries(pairIds().map((id) => [id, []]));
   for (const page of rows) {
     const pair = pairOf(page);
@@ -763,7 +787,7 @@ async function syncGallery() {
     }
     byPair[pair].push(data);
   }
-  for (const [pair, data] of Object.entries(byPair)) writeJson(rel("public", "data", pair, "gallery.json"), data);
+  for (const [pair, data] of Object.entries(byPair)) if (!lightPairs().includes(pair)) writeJson(rel("public", "data", pair, "gallery.json"), data);
   console.log(`✓ 갤러리 ${rows.length}건`);
 }
 
@@ -826,6 +850,7 @@ async function main() {
   if (dbs.gallery) await syncGallery();
   if (dbs.playlist) await syncPlaylist();
 
+  pruneLight();
   cleanTree("public/images/notion");
   saveManifest(next);
   console.log("동기화 완료");

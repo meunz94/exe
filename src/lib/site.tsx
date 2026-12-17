@@ -9,6 +9,12 @@ export interface SiteCtx {
   pair: Pair;
   /** 경로 접두어로 쓸 페어 id (기본 페어면 "") */
   prefix: string;
+  /** 지금 페어가 모음집에 넣은 페어인지 — 메뉴 없이 한 장(간단 프로필 · 로그)만 있는 홈 */
+  shelved: boolean;
+  /** 홈 포탈에 카드로 나오는 홈들 */
+  homes: Pair[];
+  /** 모음집에 넣은 페어들 — 홈 포탈에서 카드 아래 목록으로 나온다 (기본 페어는 넣을 수 없다) */
+  entries: Pair[];
   /** 현재 페어 기준 경로 생성 */
   to: (section?: string, id?: string, sub?: string) => string;
   theme: Theme;
@@ -34,11 +40,15 @@ export function SiteProvider({
   const value = useMemo<SiteCtx>(() => {
     const pair = pairs.find((p) => p.id === (route.pairId || site.defaultPair)) ?? pairs[0];
     const prefix = pair.id === site.defaultPair ? "" : pair.id;
+    const entries = pairs.filter((p) => p.shelved && p.id !== site.defaultPair);
     return {
       site,
       pairs,
       pair,
       prefix,
+      shelved: entries.includes(pair),
+      homes: pairs.filter((p) => !entries.includes(p)),
+      entries,
       to: (section = "", id = "", sub = "") => withPair(prefix, section, id, sub),
       theme,
       toggleTheme,

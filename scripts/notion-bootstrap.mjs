@@ -73,6 +73,7 @@ async function main() {
     포탈이미지: { files: {} },
     포탈소개: { rich_text: {} },
     기본: { checkbox: {} },
+    모음집: { checkbox: {} },
   });
   await ensureDb("slides", "랜딩 슬라이드", {
     캡션: { title: {} },

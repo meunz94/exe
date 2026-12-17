@@ -42,6 +42,8 @@ export interface Pair {
   portalText?: string;
   /** 이 홈이 쓰는 메뉴(profile·profile2·timeline·story·log·diary·gallery·links·au). 비우면 profile2 를 뺀 전부 */
   sections?: string[];
+  /** 모음집에 넣은 페어 — 홈 포탈에서 카드 대신 목록 한 줄로 나오고, 홈은 메뉴 없이 한 장(간단 프로필 · 로그)뿐이다 */
+  shelved?: boolean;
   relation: { keywords: string[]; text: string };
 }
 
