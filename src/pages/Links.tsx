@@ -124,7 +124,7 @@ export function Links() {
             <h2 className="lk-h2">Our banner</h2>
             <div className="lk-our">
               {site.banner.image ? (
-                <img src={publicUrl(site.banner.image)} alt={pair.name} width={200} height={60} className="lk-our-img" />
+                <img src={publicUrl(site.banner.image)} alt={pair.name} width={200} height={55} className="lk-our-img" />
               ) : (
                 <div className="lk-our-ph display wide">
                   {pair.name}
