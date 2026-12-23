@@ -58,5 +58,15 @@
     "name": "our universe",
     "image": "images/notion/f26c9ea6/banner.webp",
     "url": "https://our-universe.luv3r.me"
+  },
+  {
+    "name": "Project Blue",
+    "image": "images/notion/381596c4/banner.webp",
+    "url": "https://panoptes.blue"
+  },
+  {
+    "name": "Kitneil",
+    "image": "https://tistory1.daumcdn.net/tistory/9142217/skin/images/kn_banner.jpg",
+    "url": "https://kitneil.tistory.com"
   }
 ]
