@@ -192,9 +192,9 @@
   },
   {
     "id": "har",
-    "code": "HA",
+    "code": "HAS",
     "name": "THE HERO HAS ALREADY RETURNED",
-    "tagline": "",
+    "tagline": "영웅은 이미 귀환했다 @Hokill",
     "titleTop": "The Hero has",
     "titleBottom": "Already Returned",
     "accent": "#1821CF",
@@ -205,6 +205,32 @@
     "subjectsLine": "도재경 · 차연우 · 신이현 위주",
     "slides": [],
     "portalImage": "/images/notion/4a4eec21/portal.webp",
+    "portalText": "",
+    "sections": [
+      "profile2",
+      "log"
+    ],
+    "relation": {
+      "keywords": [],
+      "text": ""
+    },
+    "shelved": true
+  },
+  {
+    "id": "gp",
+    "code": "GP",
+    "name": "The DIASPORA!",
+    "tagline": "` ― GRAVE @LV",
+    "titleTop": "The",
+    "titleBottom": "DIASPORA!",
+    "accent": "#1821CF",
+    "accentDark": "#6DEE00",
+    "abstractTitle": "",
+    "abstractSub": "",
+    "synopsis": "",
+    "subjectsLine": "그레이브 X 핀",
+    "slides": [],
+    "portalImage": "/images/notion/47964e07/portal.webp",
     "portalText": "",
     "sections": [
       "profile2",
