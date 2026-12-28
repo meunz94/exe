@@ -28,7 +28,9 @@ interface Row {
 }
 
 const UNKNOWN = "???";
-const BATCH = 12000;
+/** 한 번에 보내는 글자 수(약 20초 분량)와 같이 보내는 묶음 수 */
+const BATCH = 3000;
+const PARALLEL = 3;
 
 /** 글을 문단으로 나누고, AI 에 보낼 문단을 가린다 */
 function plan(text: string): Part[] {
@@ -127,17 +129,31 @@ export function SpeakerSplit({ text, chars, onApply, onClose }: { text: string; 
     let alive = true;
     if (!units.length) return;
     (async () => {
-      const got: (SplitSeg[] | null)[] = [];
+      // 글을 작은 묶음으로 나눠 몇 개씩 같이 보낸다 — 한 번에 길게 보내면 1분 넘게 진행 표시가 멈춘 채로 있고, 100초를 넘기면 끊긴다
+      const batches: [number, number][] = [];
       for (let i = 0; i < units.length; ) {
         let n = 0;
         let size = 0;
         while (i + n < units.length && (n === 0 || size + units[i + n].text.length <= BATCH)) size += units[i + n++].text.length;
-        setProgress(`AI 가 읽는 중… ${i} / ${units.length} 줄`);
-        const res = await splitSpeakers(units.slice(i, i + n).map((u) => u.text), chars.map(({ name, aliases, desc }) => ({ name, aliases, desc })));
-        got.push(...res.results);
+        batches.push([i, n]);
         i += n;
-        if (!alive) return;
       }
+      const got: (SplitSeg[] | null)[] = Array(units.length).fill(null);
+      const who = chars.map(({ name, aliases, desc }) => ({ name, aliases, desc }));
+      let done = 0;
+      let next = 0;
+      setProgress(`AI 가 읽는 중… 0 / ${units.length} 줄`);
+      const worker = async () => {
+        while (alive && next < batches.length) {
+          const [i, n] = batches[next++];
+          const res = await splitSpeakers(units.slice(i, i + n).map((u) => u.text), who);
+          res.results.forEach((r, k) => (got[i + k] = r));
+          done += n;
+          if (alive) setProgress(`AI 가 읽는 중… ${done} / ${units.length} 줄`);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(PARALLEL, batches.length) }, worker));
+      if (!alive) return;
       const byPart = new Map<number, Row>();
       units.forEach((u, k) => {
         const p = parts[u.part];
