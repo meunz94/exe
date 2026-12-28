@@ -3,7 +3,8 @@ import { useTitle } from "../components/Head";
 import { Header } from "../components/Header";
 import { Markdown } from "../components/Markdown";
 import { splitFootnotes } from "../lib/content";
-import { useJson } from "../lib/data";
+import { DATA_FROM_API, useJson } from "../lib/data";
+import { useAuth } from "../lib/auth";
 import { pad2 } from "../lib/format";
 import { Link } from "../lib/router";
 import { pairPath, useSite } from "../lib/site";
@@ -17,6 +18,9 @@ export function Timeline() {
   const stories = useJson<StoryMeta[]>(pairPath(pair, "stories.json"), []);
   const { subjects } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), { subjects: [], people: [] });
   const storyOf = (id: string) => stories.find((s) => s.id === id);
+  const { admin } = useAuth();
+  // 사이트 안에서 고칠 때는 스토리 쪽의 "타임라인" 칸이 기준이다 (예전 파일에는 챕터에 목록이 들어 있다)
+  const storiesOf = (c: Chapter) => (DATA_FROM_API ? stories.filter((s) => s.chapter === c.id).map((s) => s.id) : c.stories);
 
   return (
     <div className="page timeline">
@@ -27,7 +31,6 @@ export function Timeline() {
             <h1 className="page-title">
               Timeline<sup>[{pad2(chapters.length)}]</sup>
             </h1>
-            <span className="page-sub">{pair.abstractTitle}</span>
           </div>
         </div>
 
@@ -52,7 +55,14 @@ export function Timeline() {
               </div>
               <div className="tl-body">
                 <div className="tl-text">
-                  <h2 className="tl-title">{c.title}</h2>
+                  <h2 className="tl-title">
+                    {c.title}
+                    {admin === true ? (
+                      <Link to={to("admin", "chapter", c.id)} className="mono adm-inline">
+                        편집
+                      </Link>
+                    ) : null}
+                  </h2>
                   <Markdown md={body} className="body14" />
                   {notes.length ? (
                     <ol className="tl-notes muted">
@@ -77,10 +87,10 @@ export function Timeline() {
                     ))}
                   </div>
                 ) : null}
-                {c.stories.length ? (
+                {storiesOf(c).length ? (
                   <div className="tl-logs">
                     <span className="mono muted">Related story —</span>
-                    {c.stories.map((id) => {
+                    {storiesOf(c).map((id) => {
                       const s = storyOf(id);
                       return (
                         <Link key={id} to={to("story", id)}>

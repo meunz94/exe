@@ -8,6 +8,7 @@ import { stripFrontmatter, useJson, useText } from "../lib/data";
 import { koreanDate, pad2, parseDate, shortDate, weekdayAbbr } from "../lib/format";
 import { Link, useRouter } from "../lib/router";
 import { pairPath, useSite } from "../lib/site";
+import { useAuth } from "../lib/auth";
 import type { Comment, DiaryMeta } from "../lib/types";
 
 /** § 05 Diary — 하루 단위로 읽는 일기. 같은 날 여러 편이면 아래로 이어지고, 이전/다음은 다른 날짜로 넘어간다 */
@@ -154,6 +155,8 @@ export function Diary({ id }: { id: string }) {
 /** 일기 한 편 — 본문 + 옆 여백의 코멘트 */
 function Entry({ e, pairId, comments, aiOn }: { e: DiaryMeta; pairId: string; comments: Comment[]; aiOn: boolean }) {
   const raw = useText(`${pairId}/${e.path}`);
+  const { admin } = useAuth();
+  const { to } = useSite();
   const { body } = useMemo(() => splitFootnotes(stripFrontmatter(raw ?? "")), [raw]);
   const mine = useMemo(() => comments.filter((c) => c.target === "diary" && c.targetId === e.id && (!c.pair || c.pair === pairId)), [comments, e.id, pairId]);
   return (
@@ -162,6 +165,11 @@ function Entry({ e, pairId, comments, aiOn }: { e: DiaryMeta; pairId: string; co
         <div className="dy-article-head">
           <span className="mono muted dy-no">No. {pad2(e.no)}</span>
           <h1 className="dy-title">{e.title}</h1>
+          {admin === true ? (
+            <Link to={to("admin", "diary", e.id)} className="mono adm-inline">
+              {e._status === "hidden" ? "숨김 · " : ""}편집
+            </Link>
+          ) : null}
           {e.author ? <span className="accent dy-author">({e.author})</span> : null}
         </div>
         {raw === null ? null : <Markdown md={body} className="body14" />}

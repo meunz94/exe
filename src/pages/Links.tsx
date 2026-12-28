@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { useTitle } from "../components/Head";
 import { Header } from "../components/Header";
-import { useJson } from "../lib/data";
+import { DATA_FROM_API, clearDataCache, useJson } from "../lib/data";
+import { deleteEntry, saveEntry } from "../lib/admin";
+import { useAuth } from "../lib/auth";
 import { dotDate, today } from "../lib/format";
 import { useSite } from "../lib/site";
 import type { Comment, GuestEntry, LinkRef, Neighbor } from "../lib/types";
@@ -23,8 +25,16 @@ export function Links() {
   useTitle(`Links — ${pair.name}`);
   const neighbors = useJson<Neighbor[]>("neighbors.json", []);
   const refs = useJson<LinkRef[]>("links.json", []);
-  const guestbook = useJson<GuestEntry[]>("guestbook.json", []);
-  const comments = useJson<Comment[]>("comments.json", []);
+  const { admin } = useAuth();
+  const [rev, setRev] = useState(0);
+  const guestbook = useJson<GuestEntry[]>("guestbook.json", [], rev);
+  const comments = useJson<Comment[]>("comments.json", [], rev);
+  // 사이트 안에 저장하는 방식이면 같은 서버로 보낸다
+  const endpoint = DATA_FROM_API ? "/api/guestbook" : site.guestbookEndpoint;
+  const reload = () => {
+    clearDataCache();
+    setRev((n) => n + 1);
+  };
   const [pending, setPending] = useState<GuestEntry[]>(readPending);
   const [name, setName] = useState("");
   const [msg, setMsg] = useState("");
@@ -52,13 +62,13 @@ export function Links() {
     if (!t || status === "sending") return;
     if (hp) return;
     const entry: GuestEntry = { id: `local-${Date.now()}`, who: name.trim() || "[익명]", date: today(), at: new Date().toISOString(), text: t, pending: true };
-    if (!site.guestbookEndpoint) {
+    if (!endpoint) {
       setStatus("error");
       return;
     }
     setStatus("sending");
     try {
-      const res = await fetch(site.guestbookEndpoint, {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: entry.who, text: entry.text, pair: pair.id, website: hp }),
@@ -76,6 +86,7 @@ export function Links() {
       setName("");
       setMsg("");
       setStatus("sent");
+      if (DATA_FROM_API) reload();
     } catch {
       setStatus("error");
     }
@@ -124,7 +135,14 @@ export function Links() {
             <h2 className="lk-h2">Our banner</h2>
             <div className="lk-our">
               {site.banner.image ? (
-                <img src={publicUrl(site.banner.image)} alt={pair.name} width={200} height={55} className="lk-our-img" />
+                <a
+                  href={publicUrl(site.banner.image)}
+                  download={`vance.zip-banner${site.banner.image.match(/\.\w+$/)?.[0] ?? ""}`}
+                  title="배너 이미지 저장"
+                  className="lk-our-save"
+                >
+                  <img src={publicUrl(site.banner.image)} alt={pair.name} width={200} height={55} className="lk-our-img" />
+                </a>
               ) : (
                 <div className="lk-our-ph display wide">
                   {pair.name}
@@ -167,7 +185,7 @@ export function Links() {
               <input type="text" name="website" value={hp} onChange={(e) => setHp(e.target.value)} className="sr-only" tabIndex={-1} autoComplete="off" aria-hidden="true" />
               <div className="lk-form-foot">
                 <span className="mono muted lk-form-status">
-                  {status === "sent" ? "남겼어요 — 반영까지 잠시 걸려요" : status === "error" ? (site.guestbookEndpoint ? "전송에 실패했어요" : "아직 쓰기 경로가 연결되지 않았어요") : status === "sending" ? "보내는 중…" : ""}
+                  {status === "sent" ? (DATA_FROM_API ? "남겼어요" : "남겼어요 — 반영까지 잠시 걸려요") : status === "error" ? (endpoint ? "전송에 실패했어요" : "아직 쓰기 경로가 연결되지 않았어요") : status === "sending" ? "보내는 중…" : ""}
                 </span>
                 <button type="submit" className="btn-solid" disabled={status === "sending" || !msg.trim()}>
                   Sign ↵
@@ -191,6 +209,7 @@ export function Links() {
                       <span className={`mono ${r.source === "AI" ? "accent" : ""}`}>↳ {r.author}</span>  {r.content}
                     </span>
                   ))}
+                  {admin === true && !g.pending ? <GuestTools g={g} onDone={reload} /> : null}
                 </li>
               ))}
             </ol>
@@ -198,5 +217,56 @@ export function Links() {
         </section>
       </div>
     </div>
+  );
+}
+
+/** 방명록 글 아래의 관리 줄 (로그인한 관리자에게만) — 답글 · 숨김/공개 · 삭제 */
+function GuestTools({ g, onDone }: { g: GuestEntry; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [author, setAuthor] = useState(() => localStorage.getItem("reply-author") ?? "");
+  const [text, setText] = useState("");
+  const [sure, setSure] = useState(false);
+  const [note, setNote] = useState("");
+  const hidden = g._status === "hidden";
+  const run = (job: () => Promise<unknown>) =>
+    job()
+      .then(onDone)
+      .catch((e) => setNote(e instanceof Error ? e.message : "실패했어요"));
+  const data = () => {
+    const { _status, pending, ...rest } = g;
+    void _status;
+    void pending;
+    return rest;
+  };
+  return (
+    <span className="lk-adm mono">
+      <button type="button" onClick={() => setOpen((v) => !v)}>
+        답글
+      </button>
+      <button type="button" onClick={() => run(() => saveEntry({ kind: "guest", pair: "", id: g.id, status: hidden ? "public" : "hidden", data: data() }))}>{hidden ? "숨김 풀기" : "숨기기"}</button>
+      <button type="button" onClick={() => (sure ? run(() => deleteEntry("guest", "", g.id)) : setSure(true))}>{sure ? "한 번 더 누르면 지워요" : "지우기"}</button>
+      {hidden ? <span className="muted">숨김 상태</span> : null}
+      {note ? <span className="muted">{note}</span> : null}
+      {open ? (
+        <form
+          className="lk-adm-reply"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!text.trim()) return;
+            localStorage.setItem("reply-author", author);
+            run(() => saveEntry({ kind: "comment", pair: "", id: "", isNew: true, status: "public", data: { target: "guestbook", targetId: g.id, author: author.trim() || "[익명]", source: "사람", date: today(), content: text.trim() } })).then(() => {
+              setText("");
+              setOpen(false);
+            });
+          }}
+        >
+          <input className="field" type="text" value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="이름" aria-label="답글 이름" maxLength={40} />
+          <textarea className="field" rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="답글" aria-label="답글" />
+          <button type="submit" className="btn-solid" disabled={!text.trim()}>
+            답글 달기
+          </button>
+        </form>
+      ) : null}
+    </span>
   );
 }

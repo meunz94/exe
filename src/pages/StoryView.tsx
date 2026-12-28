@@ -1,12 +1,12 @@
 import { useMemo } from "react";
 import { useTitle } from "../components/Head";
 import { Header } from "../components/Header";
-import { Markdown } from "../components/Markdown";
+import { Blocks } from "../components/Blocks";
 import { splitFootnotes } from "../lib/content";
 import { stripFrontmatter, useJson, useText } from "../lib/data";
 import { byVolAndPage, pad2 } from "../lib/format";
 import { Link } from "../lib/router";
-import { pairPath, useSite, useSubjectColors } from "../lib/site";
+import { pairPath, useSite } from "../lib/site";
 import type { Chapter, StoryMeta, SubjectsFile } from "../lib/types";
 
 /** § 03 Story — 뷰어 (논문 레이아웃) */
@@ -24,8 +24,6 @@ export function StoryView({ id }: { id: string }) {
   const { body, notes } = useMemo(() => splitFootnotes(stripFrontmatter(raw ?? "")), [raw]);
   // 목록은 1권부터 오름차순 — "이전 스토리" = 앞 권
   const prev = stories[idx - 1];
-  const speakers = subjects.length ? subjects.map((s) => s.name) : ["", ""];
-  const speakerColors = useSubjectColors(subjects);
 
   return (
     <div className="page story-view">
@@ -65,7 +63,8 @@ export function StoryView({ id }: { id: string }) {
             </div>
           </div>
 
-          {raw === null ? null : <Markdown md={body} speakers={speakers} speakerColors={speakerColors} />}
+          {/* 본문은 로그 뷰어와 같은 블록(서술 문단 + 이름: 대사)으로 그린다 */}
+          {raw === null ? null : <Blocks md={body} subjects={subjects} />}
 
           <div aria-hidden="true" className="dots">
             ···

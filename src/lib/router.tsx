@@ -12,7 +12,7 @@ export interface Route {
   pairId: string;
   section: string;
   id: string;
-  /** 네 번째 조각 (예: /au/chips/<칩>) */
+  /** 네 번째 조각 */
   sub: string;
   /** 전체 경로 */
   path: string;

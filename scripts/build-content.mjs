@@ -73,6 +73,9 @@ for (const pairDir of fs.readdirSync(ROOT, { withFileTypes: true }).filter((d) =
         ...(quote ? { quote } : {}),
         path: `logs/${e.file}`,
         ...(e.data.locked ? { locked: true, cipher: str(e.data.cipher), excerpt: "", quote: undefined } : {}),
+        // 이관용(NOTION_ALL)으로 받은 파일에만 있는 표시 — worker/scripts/seed.mjs 가 상태·비밀번호로 바꿔 넣는다
+        ...(e.data._hidden ? { _hidden: true } : {}),
+        ...(e.data._password ? { _password: str(e.data._password) } : {}),
       };
     })
     .sort((a, b) => Number(b.no) - Number(a.no) || b.date.localeCompare(a.date));
@@ -97,6 +100,7 @@ for (const pairDir of fs.readdirSync(ROOT, { withFileTypes: true }).filter((d) =
       date: str(e.data.date),
       author: str(e.data.author),
       title: str(e.data.title, e.id),
+      ...(e.data._hidden ? { _hidden: true } : {}),
       path: `diary/${e.file}`,
     }))
     .sort((a, b) => b.date.localeCompare(a.date) || b.no - a.no);

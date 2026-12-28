@@ -131,7 +131,8 @@ export function Landing() {
 
           {slides.map((s, i) => {
             // 한쪽에만 이미지가 있으면 2인 합본으로 보고 넓은 캡슐 하나를 가운데에 둔다
-            const solo = !!s.left !== !!s.right ? s.left || s.right : "";
+            // 페어 · 단독을 정해 둔 슬라이드는 그대로 따른다
+            const solo = (s.split == null ? !!s.left !== !!s.right : !s.split) ? s.left || s.right : "";
             return (
               <div
                 key={i}

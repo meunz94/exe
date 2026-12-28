@@ -19,11 +19,18 @@ import { StoryView } from "./pages/StoryView";
 import { Log } from "./pages/Log";
 import { LogView } from "./pages/LogView";
 import { Diary } from "./pages/Diary";
-import { Au } from "./pages/Au";
-import { AuChips } from "./pages/AuChips";
 import { Gallery } from "./pages/Gallery";
 import { Links } from "./pages/Links";
 import { ShelfEntry } from "./pages/Shelf";
+import { Login } from "./pages/Login";
+import { Editor } from "./pages/Editor";
+import { Admin } from "./pages/Admin";
+import { Au } from "./pages/Au";
+import { Backup } from "./pages/Backup";
+import { AdminBar } from "./components/AdminBar";
+import type { PostKind } from "./lib/admin";
+import { AuthProvider } from "./lib/auth";
+import { DATA_FROM_API } from "./lib/data";
 
 export default function App() {
   const [site, setSite] = useState<Site | null>(null);
@@ -48,7 +55,9 @@ export default function App() {
   return (
     <RouterProvider pairIds={pairIds} defaultPair={site.defaultPair}>
       <SiteProvider site={site} pairs={pairs} theme={theme} toggleTheme={toggleTheme}>
-        <Shell />
+        <AuthProvider>
+          <Shell />
+        </AuthProvider>
       </SiteProvider>
     </RouterProvider>
   );
@@ -63,7 +72,17 @@ function Shell() {
 
   let page: React.ReactNode;
   // 모음집에 넣은 페어의 홈은 한 장뿐 — 로그 주소만 그 로그를 열고, 나머지 주소(예전 메뉴 주소 포함)는 전부 그 한 장이다
-  if (shelved) page = route.section === "log" && route.id ? <LogView id={route.id} /> : <ShelfEntry key={pair.id} />;
+  // 로그인은 어느 홈의 메뉴도 아니다 — 주소는 /login 하나
+  const bare = DATA_FROM_API && route.section === "admin" && ["log", "story", "diary"].includes(route.id);
+  if (DATA_FROM_API && !route.pairId && route.section === "login") page = <Login />;
+  // 글 편집기: /admin/<종류>/<id|new> (다른 페어는 /<페어>/admin/…)
+  else if (bare) page = <Editor key={`${pair.id}/${route.id}/${route.sub}`} kind={route.id as PostKind} id={route.sub || "new"} />;
+  // 관리 화면: /admin[/<종류>[/<id>]]
+  else if (DATA_FROM_API && route.section === "admin") page = <Admin id={route.id} sub={route.sub} />;
+  // 로그 백업: /backup[/<로그 id>] — 로그인한 관리자만
+  else if (DATA_FROM_API && route.section === "backup") page = <Backup id={route.id} />;
+  else if (DATA_FROM_API && !shelved && route.section === "au") page = <Au key={route.id} id={route.id} />;
+  else if (shelved) page = route.section === "log" && route.id ? <LogView id={route.id} /> : <ShelfEntry key={pair.id} />;
   else
   // 이 홈에 없는 메뉴의 주소로 들어오면 없는 페이지
   switch (route.section && !hasSection(pair, route.section) ? "404" : route.section) {
@@ -88,9 +107,6 @@ function Shell() {
     case "diary":
       page = <Diary id={route.id} />;
       break;
-    case "au":
-      page = route.id === "chips" ? <AuChips chipId={route.sub} /> : <Au />;
-      break;
     case "gallery":
       page = <Gallery />;
       break;
@@ -105,9 +121,10 @@ function Shell() {
     <BgmProvider tracks={playlist}>
       <PairRippleProvider>
         <div className="app" style={{ "--accent": accent } as React.CSSProperties} data-section={shelved ? "shelf" : route.section || "landing"}>
-          <PageFade routeKey={shelved && route.section !== "log" ? route.pairId : `${route.pairId}/${route.section}/${route.id}`} path={route.path}>
+          <PageFade routeKey={route.section === "backup" ? "backup" : route.section === "admin" ? `${route.pairId}/admin/${bare ? route.id : ""}` : shelved && route.section !== "log" ? route.pairId : `${route.pairId}/${route.section}/${route.id}`} path={route.path}>
             {page}
           </PageFade>
+          <AdminBar />
         </div>
       </PairRippleProvider>
     </BgmProvider>

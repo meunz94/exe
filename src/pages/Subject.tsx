@@ -7,6 +7,7 @@ import { useJson } from "../lib/data";
 import { useRouter } from "../lib/router";
 import { callFor, pairPath, useSite, useSubjectColors } from "../lib/site";
 import type { Person, SubjectsFile } from "../lib/types";
+import { peopleFor } from "../lib/types";
 import { publicUrl } from "../lib/url";
 
 /** § 01 Profile — 캐릭터 상세. 탭(외형/성격/능력/백스토리) · 대사 말풍선 · 스펙 · 주변 인물 */
@@ -30,7 +31,7 @@ export function SubjectPage({ id }: { id: string }) {
   const lines = sets[q % sets.length];
   const sec = cur.sections[tab] ?? cur.sections[0];
   const withKey = "ABC"[Math.min(idx, 2)];
-  const mine = people.filter((x) => x.with === withKey);
+  const mine = peopleFor(people, withKey as "A" | "B" | "C");
   const open: Person | null = p !== null ? mine[p] ?? null : null;
   const tagOf = (x: Person) => x.relation;
   const tagColor = (x: Person) => colors["ABC".indexOf(x.with)] ?? colors[0];

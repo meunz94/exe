@@ -1,14 +1,26 @@
 import { useEffect, useState } from "react";
 import { publicUrl } from "./url";
 
+/**
+ * 데이터를 읽는 곳. VITE_DATA=api 로 빌드하면 Worker(/api/data/…)에서, 아니면 빌드된 파일(public/data)에서 읽는다.
+ * 두 쪽의 경로와 모양은 같다.
+ */
+export const DATA_FROM_API = import.meta.env.VITE_DATA === "api";
+const dataUrl = (path: string) => (DATA_FROM_API ? `/api/data/${path.split("/").map(encodeURIComponent).join("/")}` : publicUrl(`data/${path}`));
+
 const cache = new Map<string, Promise<unknown>>();
+
+/** 로그인·로그아웃·저장 뒤에는 받아 둔 데이터를 버린다 (보이는 범위가 달라진다) */
+export function clearDataCache() {
+  cache.clear();
+}
 
 export function loadJson<T>(path: string): Promise<T> {
   const key = `json:${path}`;
   if (!cache.has(key)) {
     cache.set(
       key,
-      fetch(publicUrl(`data/${path}`), { cache: "no-cache" }).then((r) => {
+      fetch(dataUrl(path), { cache: "no-cache" }).then((r) => {
         if (!r.ok) throw new Error(`${path}: ${r.status}`);
         return r.json();
       })
@@ -22,7 +34,7 @@ export function loadText(path: string): Promise<string> {
   if (!cache.has(key)) {
     cache.set(
       key,
-      fetch(publicUrl(`data/${path}`), { cache: "no-cache" }).then((r) => {
+      fetch(dataUrl(path), { cache: "no-cache" }).then((r) => {
         if (!r.ok) throw new Error(`${path}: ${r.status}`);
         return r.text();
       })
@@ -32,7 +44,7 @@ export function loadText(path: string): Promise<string> {
 }
 
 /** JSON 을 불러오는 훅. 실패하면 fallback 을 돌려준다 (파일이 아직 없는 데이터셋 대비). */
-export function useJson<T>(path: string | null, fallback: T): T {
+export function useJson<T>(path: string | null, fallback: T, rev = 0): T {
   const [value, setValue] = useState<T>(fallback);
   useEffect(() => {
     if (!path) return;
@@ -44,7 +56,7 @@ export function useJson<T>(path: string | null, fallback: T): T {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path]);
+  }, [path, rev]); // rev: 고친 뒤 다시 읽게 할 때 올리는 숫자
   return value;
 }
 

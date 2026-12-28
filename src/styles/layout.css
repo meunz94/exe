@@ -120,7 +120,13 @@
   top: 100%;
   margin-top: 6px;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 .hdr-back:hover {
@@ -326,15 +332,16 @@
   left: -44px; /* 토글 왼쪽 끝에 맞춰 화면 밖으로 나가지 않게 */
 }
 
-/* ---------- 홈 포탈 입구 (랜딩 우상단 · 모바일 메뉴 하단) — HOMES 0N ↗ */
+/* ---------- 홈 포탈 입구 (랜딩 우상단 · 모바일 메뉴 하단) — 원 안의 우상향 화살표 */
 .pair-sw {
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 10px;
+  justify-content: center;
+  padding: 0;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 50%;
   background: var(--bg);
   color: var(--fg);
   font: inherit;

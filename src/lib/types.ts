@@ -18,6 +18,8 @@ export interface Slide {
   caption: string;
   /** 이 그림에 나오는 인물(id·이름) — 랜딩의 "01 Observer" 라벨이 그림마다 바뀐다. 비우면 전원 */
   who?: string[];
+  /** true = 단독(왼쪽·오른쪽 그림을 따로), false = 페어(그림 한 장). 없으면 한쪽에만 그림이 있을 때 페어로 본다 */
+  split?: boolean;
 }
 
 export interface Pair {
@@ -40,7 +42,7 @@ export interface Pair {
   /** 홈 포탈 티켓의 그림과 소개글(1~2줄). 비우면 첫 랜딩 그림 / 시놉시스·초록제목 */
   portalImage?: string;
   portalText?: string;
-  /** 이 홈이 쓰는 메뉴(profile·profile2·timeline·story·log·diary·gallery·links·au). 비우면 profile2 를 뺀 전부 */
+  /** 이 홈이 쓰는 메뉴(profile·profile2·timeline·story·log·diary·gallery·links). 비우면 profile2 를 뺀 전부 */
   sections?: string[];
   /** 모음집에 넣은 페어 — 홈 포탈에서 카드 대신 목록 한 줄로 나오고, 홈은 메뉴 없이 한 장(간단 프로필 · 로그)뿐이다 */
   shelved?: boolean;
@@ -92,6 +94,17 @@ export interface Person {
   relation: string;
   image: string;
   md: string;
+  /** 한 사람이 인물마다 다른 관계를 가질 때 — 인물 자리(A·B·C)별 관계와 설명. 있으면 with · relation · md 대신 이것을 쓴다 */
+  rels?: Partial<Record<"A" | "B" | "C", { relation: string; md: string }>>;
+}
+
+/** 주변 인물을 인물 자리별로 편다 — 한 사람이 관계마다 한 줄 (예전처럼 with 하나만 가진 값은 그대로) */
+export function peopleFor(people: Person[], key: "A" | "B" | "C"): Person[] {
+  return people.flatMap((x) => {
+    if (!x.rels) return x.with === key ? [x] : [];
+    const r = x.rels[key];
+    return r && (r.relation || r.md) ? [{ ...x, with: key, relation: r.relation, md: r.md }] : [];
+  });
 }
 
 export interface SubjectsFile {
@@ -154,9 +167,37 @@ export interface LogMeta {
   /** 대사 한 줄 발췌 (사진 라벨에서만 사용) */
   quote?: Line;
   path: string;
+  /** 구분이 AU 일 때: 어느 AU 의 로그인지 (AuMeta.id). 비어 있으면 어느 AU 에도 묶이지 않은 AU 로그 */
+  au?: string;
+  /** 로그인한 관리자에게만 온다: 공개가 아닌 글의 상태 */
+  _status?: "locked" | "hidden";
   /** 잠금 글 — 본문은 cipher 에 암호화돼 있고 md 파일 본문은 비어 있다 */
   locked?: boolean;
   cipher?: string;
+}
+
+/** AU 한 편의 인물 카드 — 간단 프로필 카드와 같은 모양 */
+export interface AuProfile {
+  name: string;
+  /** 이름 옆 한 줄 (예: 35세 · 남성) */
+  sub: string;
+  keywords: string[];
+  /** 특징 몇 줄 */
+  brief: string[];
+  image: string;
+}
+
+/** AU(Another Universe) 한 편 — 인물 카드 2장 + 시놉시스. 이 AU 의 로그는 LogMeta.au 로 묶인다 */
+export interface AuMeta {
+  id: string;
+  title: string;
+  /** 제목 아래 한 줄 */
+  sub: string;
+  synopsis: string;
+  /** 카트리지 앞면의 표지 그림 */
+  cover?: string;
+  profiles: AuProfile[];
+  _status?: "hidden";
 }
 
 export interface DiaryMeta {
@@ -166,6 +207,7 @@ export interface DiaryMeta {
   author: string;
   title: string;
   path: string;
+  _status?: "hidden";
 }
 
 export interface Comment {
@@ -192,6 +234,7 @@ export interface GuestEntry {
   text: string;
   /** 사이트에서 방금 써서 아직 Notion 동기화 전인 글 */
   pending?: boolean;
+  _status?: "hidden";
 }
 
 export interface Neighbor {
@@ -221,29 +264,3 @@ export interface Track {
 }
 
 export type Theme = "light" | "dark";
-
-/* ------------------------------------------------------------- AU (칩 라이브러리) */
-
-/** 본문의 `## 이름` 섹션 하나 */
-export interface AuMember {
-  name: string;
-  image: string;
-  lines: string[];
-}
-
-export interface AuChip {
-  id: string;
-  title: string;
-  /** 칩 뒷면·목록용 한 줄 */
-  description: string;
-  synopsis: string;
-  members: AuMember[];
-  /** `갤러리` 파일 속성 */
-  gallery: string[];
-  /** 상세 모드 배경 */
-  bg: string;
-  /** 카트리지 라벨 이미지(정사각). 비우면 public/images/chips/<id>.webp → 생성 목업 */
-  label?: string;
-  /** 박스아트(세로). 비우면 라벨 → 생성 목업 */
-  box?: string;
-}

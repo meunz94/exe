@@ -53,7 +53,16 @@ const manifest = loadManifest();
 const next = {};
 const expected = new Set();
 
-const PUBLISHED = { filter: { property: "공개", checkbox: { equals: true } } };
+/**
+ * NOTION_ALL=1 — 노션을 끊고 DB 로 옮길 때 한 번 쓰는 방식 (docs/ADMIN-PLAN.md 7절).
+ * `공개` 를 끈 줄도 받아 `_hidden` 으로 표시하고, 잠금 글은 원문과 비밀번호(`_password`)를 그대로 내보내며, 모음집 페어의 글도 전부 받는다.
+ * 숨김 글과 비밀번호가 파일에 실리므로 반드시 저장소 밖(커밋되지 않는 폴더)에서 실행할 것.
+ */
+const ALL = process.env.NOTION_ALL === "1";
+const PUBLISHED = ALL ? {} : { filter: { property: "공개", checkbox: { equals: true } } };
+const hiddenOf = (page) => (ALL && !getCheckbox(page, "공개") ? { _hidden: true } : {});
+/** 번호를 매기는 글: 공개 글의 번호(= 지금 주소)가 바뀌지 않게 숨김 글을 뒤로 보낸다 */
+const hiddenLast = (rows) => (ALL ? [...rows.filter((p) => getCheckbox(p, "공개")), ...rows.filter((p) => !getCheckbox(p, "공개"))] : rows);
 const CREATED_ASC = [{ timestamp: "created_time", direction: "ascending" }];
 
 const rel = (...parts) => parts.join("/");
@@ -162,10 +171,11 @@ const pairOf = (page) => {
 
 /**
  * 모음집에 넣은 페어는 프로필(인물)과 로그만 쓴다.
- * 타임라인·스토리·일기·AU·갤러리는 노션에 그대로 두되 사이트에는 내려받지 않는다 (메뉴에서만 가리면 파일은 그대로 배포된다).
+ * 타임라인·스토리·일기·갤러리는 노션에 그대로 두되 사이트에는 내려받지 않는다 (메뉴에서만 가리면 파일은 그대로 배포된다).
  * 기본 페어는 체크돼 있어도 보통 홈이다.
  */
 const lightPairs = () => {
+  if (ALL) return [];
   const def = pairs.find((p) => p._default) ?? pairs[0];
   return pairs.filter((p) => p !== def && p.shelved).map((p) => p.id);
 };
@@ -173,7 +183,7 @@ const heavy = (page) => !lightPairs().includes(pairOf(page));
 /** 모음집으로 옮기기 전에 내려받아 둔 목록 파일을 지운다 (md·이미지는 cleanTree 가 지운다) */
 function pruneLight() {
   for (const id of lightPairs())
-    for (const f of ["timeline.json", "stories.json", "diary.json", "au.json", "gallery.json"]) {
+    for (const f of ["timeline.json", "stories.json", "diary.json", "gallery.json"]) {
       const abs = path.resolve("public", "data", id, f);
       if (fs.existsSync(abs)) {
         fs.rmSync(abs);
@@ -363,6 +373,7 @@ async function syncSubjects() {
         relation: getText(page, "관계"),
         image: await fileProp(page, "이미지", "people", "avatar", files),
         md: body,
+        ...hiddenOf(page),
       };
       record(page, "people", files);
       next[page.id].data = data;
@@ -454,7 +465,7 @@ async function syncTimeline() {
 const chapterIdByPage = new Map();
 
 async function syncLogs() {
-  const rows = await queryAll(dbs.logs, { ...PUBLISHED, sorts: CREATED_ASC });
+  const rows = hiddenLast(await queryAll(dbs.logs, { ...PUBLISHED, sorts: CREATED_ASC }));
   // 번호는 페어 안에서 생성 순으로 1 부터 — "001" 꼴 세 자리
   const counters = {};
   for (const page of rows) {
@@ -478,8 +489,9 @@ async function syncLogs() {
         tags: getMultiSelect(page, "태그"),
         photo,
         caption: password ? "" : getText(page, "사진설명"),
-        ...(password ? { locked: true, cipher: await encryptText(body, password) } : {}),
-      }) + (password ? "" : body + "\n")
+        ...(password ? (ALL ? { locked: true, _password: password } : { locked: true, cipher: await encryptText(body, password) }) : {}),
+        ...hiddenOf(page),
+      }) + (password && !ALL ? "" : body + "\n")
     );
     files.push(target);
     record(page, "logs", files);
@@ -547,7 +559,7 @@ async function syncDiary() {
   // 일기는 번호 속성이 없다 — 날짜순(같은 날짜면 생성순)으로 1 부터 매긴다
   rows.sort((a, b) => getDate(a, "날짜").localeCompare(getDate(b, "날짜")) || a.created_time.localeCompare(b.created_time));
   const counters = {};
-  for (const page of rows) {
+  for (const page of hiddenLast(rows)) {
     const pair = pairOf(page);
     const no = (counters[pair] = (counters[pair] ?? 0) + 1);
     const id = pad(no, 3);
@@ -564,6 +576,7 @@ async function syncDiary() {
         date: getDate(page, "날짜"),
         author: getSelect(page, "작성자") || getText(page, "작성자"),
         title: getTitle(page, "제목"),
+        ...hiddenOf(page),
       }) + body + "\n"
     );
     files.push(target);
@@ -588,6 +601,7 @@ async function syncGuestbook() {
       date: getDate(page, "날짜") || page.created_time.slice(0, 10),
       at: page.created_time, // 같은 날짜끼리 정렬용 (작성 시각)
       text: getTitle(page, "내용"),
+      ...hiddenOf(page),
     };
   });
   out.sort((a, b) => b.date.localeCompare(a.date) || b.at.localeCompare(a.at));
@@ -633,114 +647,11 @@ async function syncComments() {
       content,
       ...(anchor != null ? { anchor } : {}),
       ...(replyTo ? { replyTo: shortId(replyTo) } : {}),
+      ...hiddenOf(page),
     });
   }
   writeJson("public/data/comments.json", out);
   console.log(`✓ 댓글 ${out.length}건`);
-}
-
-/* ------------------------------------------------------------- AU (칩 라이브러리) */
-
-/**
- * 본문 속 "갤러리" 하위 페이지의 이미지 블록 → 사이트 경로 배열.
- * (하위 페이지는 pageBody 의 마크다운에 들어가지 않으므로 따로 읽는다)
- */
-async function galleryOf(page, blocks, files) {
-  const sub = blocks.find((b) => b.type === "child_page" && b.child_page?.title?.trim() === "갤러리");
-  if (!sub) return [];
-  const out = [];
-  const walk = async (list) => {
-    for (const b of list) {
-      if (b.type === "image") {
-        const src = b.image?.[b.image.type]?.url ?? "";
-        if (!src) continue;
-        if (b.image.type === "external") {
-          out.push(src);
-          continue;
-        }
-        const target = rel("public", "images", "notion", shortId(page.id), `gallery-${shortId(b.id)}${extFromUrl(src)}`);
-        if (!fs.existsSync(path.resolve(target))) await download(src, path.resolve(target));
-        files.push(target);
-        expected.add(target);
-        out.push("/" + target.replace(/^public\//, ""));
-      }
-      if (b.children) await walk(b.children);
-    }
-  };
-  await walk(await listBlocks(sub.id));
-  return out;
-}
-
-/**
- * AU 본문 → { intro, members }.
- * 첫 `## ` 앞의 글은 시놉시스 뒤에 붙고, `## 이름` 섹션 하나가 프로필 하나다.
- * 섹션 안의 이미지는 프로필 사진, 나머지 문단은 소개 줄.
- */
-function parseAuBody(md) {
-  const intro = [];
-  const members = [];
-  let cur = null;
-  for (const raw of String(md ?? "").split("\n")) {
-    const line = raw.trim();
-    const h = line.match(/^##\s+(.+)$/);
-    if (h) {
-      cur = { name: h[1].trim(), image: "", lines: [] };
-      members.push(cur);
-      continue;
-    }
-    if (!cur) {
-      intro.push(raw);
-      continue;
-    }
-    const img = line.match(/^!\[[^\]]*\]\(([^)]+)\)$/);
-    if (img) {
-      if (!cur.image) cur.image = img[1];
-      continue;
-    }
-    if (line) cur.lines.push(line);
-  }
-  return { intro: intro.join("\n").trim(), members };
-}
-
-/**
- * AU DB → <페어>/au.json.
- * 프로필은 본문 `## 이름` 섹션, 갤러리는 본문 안의 "갤러리" 하위 페이지.
- * 칩 라벨 이미지는 public/images/chips/<ID>.webp 에 두면 자동으로 쓰인다.
- */
-async function syncAu() {
-  const rows = (await queryAll(dbs.au, { ...PUBLISHED, sorts: CREATED_ASC })).filter(heavy);
-  const byPair = Object.fromEntries(pairIds().map((id) => [id, []]));
-  for (const page of rows) {
-    const pair = pairOf(page);
-    // 링크용 번호: 페어 안에서 생성 순 1, 2, 3…
-    const id = String(byPair[pair].length + 1);
-    const files = [];
-    let data = reuse(page, "au") ? manifest[page.id]?.data : null;
-    if (!data) {
-      const bg = await fileProp(page, "대표이미지", "au", "cover", files);
-      const label = await fileProp(page, "라벨", "au", "label", files);
-      const box = await fileProp(page, "박스아트", "au", "box", files);
-      const blocks = await listBlocks(page.id);
-      const gallery = await galleryOf(page, blocks, files);
-      const { intro, members } = parseAuBody(await pageBody(page, files, blocks));
-      data = {
-        id,
-        title: getTitle(page, "제목"),
-        description: getText(page, "설명"),
-        synopsis: [getText(page, "시놉시스"), intro].filter(Boolean).join("\n\n"),
-        members,
-        gallery,
-        bg,
-        label,
-        box,
-      };
-      record(page, "au", files);
-      next[page.id].data = data;
-    }
-    byPair[pair]?.push(data);
-  }
-  for (const [pair, data] of Object.entries(byPair)) if (!lightPairs().includes(pair)) writeJson(rel("public", "data", pair, "au.json"), data);
-  console.log(`✓ AU ${rows.length}건`);
 }
 
 /* ------------------------------------------------------------- 이웃 · 링크 · 플레이리스트 */
@@ -752,7 +663,7 @@ async function syncNeighbors() {
     const files = [];
     const image = await fileProp(page, "배너", "neighbors", "banner", files);
     if (files.length) record(page, "neighbors", files);
-    items.push({ name: getTitle(page, "이름"), image: image.replace(/^\//, ""), url: getUrl(page, "URL") });
+    items.push({ name: getTitle(page, "이름"), image: image.replace(/^\//, ""), url: getUrl(page, "URL"), ...hiddenOf(page) });
   }
   writeJson("public/data/neighbors.json", items);
   console.log(`✓ 이웃 ${items.length}건`);
@@ -762,7 +673,7 @@ async function syncLinks() {
   const rows = await queryAll(dbs.links, { ...PUBLISHED, sorts: CREATED_ASC });
   writeJson(
     "public/data/links.json",
-    rows.map((page) => ({ name: getTitle(page, "이름"), desc: getText(page, "설명"), url: getUrl(page, "URL") }))
+    rows.map((page) => ({ name: getTitle(page, "이름"), desc: getText(page, "설명"), url: getUrl(page, "URL"), ...hiddenOf(page) }))
   );
   console.log(`✓ 링크 ${rows.length}건`);
 }
@@ -781,6 +692,7 @@ async function syncGallery() {
         title: getTitle(page, "제목"),
         caption: getText(page, "설명"),
         image: await fileProp(page, "이미지", "gallery", "image", files),
+        ...hiddenOf(page),
       };
       record(page, "gallery", files);
       next[page.id].data = data;
@@ -844,7 +756,6 @@ async function main() {
   if (dbs.diary) await syncDiary();
   if (dbs.guestbook) await syncGuestbook();
   if (dbs.comments) await syncComments();
-  if (dbs.au) await syncAu();
   if (dbs.neighbors) await syncNeighbors();
   if (dbs.links) await syncLinks();
   if (dbs.gallery) await syncGallery();

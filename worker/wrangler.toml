@@ -1,0 +1,19 @@
+# vance.zip API — Cloudflare Worker + D1.
+# 로컬: npm run api (wrangler dev, 로컬 D1 은 worker/.wrangler 아래 파일). 비밀값은 worker/.dev.vars (커밋 금지).
+# 배포: database_id 를 실제 값으로 바꾸고, ADMIN_PASSWORD · SESSION_SECRET 은 `wrangler secret put` 으로 넣는다.
+name = "vance-zip-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+# vance.zip/api/* 만 이 Worker 가 받는다 (나머지는 GitHub Pages 로 그대로 간다)
+routes = [{ pattern = "vance.zip/api/*", zone_name = "vance.zip" }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vance-zip"
+database_id = "70456efc-28e4-4f99-aa71-f6fd0287e53a"
+migrations_dir = "migrations"
+
+# 이미지 (글에 넣는 그림, 인물·갤러리·배너)
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "vance-zip-files"

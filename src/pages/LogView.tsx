@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Blocks } from "../components/Blocks";
 import { useTitle } from "../components/Head";
 import { Header } from "../components/Header";
-import { stripFrontmatter, useJson, useText } from "../lib/data";
+import { DATA_FROM_API, stripFrontmatter, useJson, useText } from "../lib/data";
+import { api, useAuth } from "../lib/auth";
 import { dotDate } from "../lib/format";
 import { decryptText, recallPassword, rememberPassword } from "../lib/lock";
 import { Link } from "../lib/router";
@@ -17,7 +18,10 @@ export function LogView({ id }: { id: string }) {
   const { subjects } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), { subjects: [], people: [] });
   const idx = logs.findIndex((l) => l.id === id || String(l.no) === id);
   const l = logs[idx];
-  const raw = useText(l && !l.locked ? `${pair.id}/${l.path}` : null);
+  const { admin } = useAuth();
+  // 잠긴 글도 로그인한 관리자는 그대로 읽는다
+  const open = !!l && (!l.locked || admin === true);
+  const raw = useText(l && open ? `${pair.id}/${l.path}` : null);
   useTitle(`${l ? `No.${l.no} ${l.title}` : "Log"} — ${pair.name}`);
   // 목록은 번호 내림차순: 이전 = 더 작은 번호(idx+1), 다음 = 더 큰 번호(idx-1)
   const prev = logs[idx + 1];
@@ -49,8 +53,8 @@ export function LogView({ id }: { id: string }) {
             </figure>
           ) : null}
 
-          {l.locked ? (
-            <LockedBody key={`${pair.id}/${l.id}`} lockId={`${pair.id}/${l.id}`} cipher={l.cipher ?? ""} subjects={subjects} />
+          {!open ? (
+            <LockedBody key={`${pair.id}/${l.id}`} lockId={`${pair.id}/${l.id}`} pairId={pair.id} id={l.id} cipher={l.cipher ?? ""} subjects={subjects} />
           ) : raw === null ? null : (
             <Blocks md={stripFrontmatter(raw)} subjects={subjects} />
           )}
@@ -73,27 +77,47 @@ export function LogView({ id }: { id: string }) {
 }
 
 /** 잠금 글 본문 — 비밀번호를 받아 복호화한다. key 로 글마다 새로 만들어지므로 상태가 섞이지 않는다 */
-function LockedBody({ lockId, cipher, subjects }: { lockId: string; cipher: string; subjects: SubjectsFile["subjects"] }) {
+/** 비밀번호로 본문을 받는다. 예전 방식(본문이 암호문으로 실려 있음)이면 브라우저에서 풀고, 아니면 서버가 비밀번호를 확인한 뒤 내준다. 틀리면 null */
+async function openLocked(cipher: string, pairId: string, id: string, password: string): Promise<string | null> {
+  if (cipher) return decryptText(cipher, password);
+  if (!DATA_FROM_API) return null;
+  try {
+    return (await api<{ body: string }>("unlock", "POST", { kind: "log", pair: pairId, id, password })).body;
+  } catch (e) {
+    if ((e as { status?: number }).status === 429) throw e;
+    return null;
+  }
+}
+
+function LockedBody({ lockId, pairId, id, cipher, subjects }: { lockId: string; pairId: string; id: string; cipher: string; subjects: SubjectsFile["subjects"] }) {
   const [plain, setPlain] = useState<string | null>(null);
   const [pw, setPw] = useState("");
-  const [state, setState] = useState<"idle" | "busy" | "wrong">("idle");
+  const [state, setState] = useState<"idle" | "busy" | "wrong" | "many">("idle");
 
   // 이 세션에서 이미 푼 적이 있으면 바로 연다
   useEffect(() => {
     const saved = recallPassword(lockId);
-    if (!saved || !cipher) return;
+    if (!saved) return;
     let alive = true;
-    decryptText(cipher, saved).then((t) => alive && t !== null && setPlain(t));
+    openLocked(cipher, pairId, id, saved)
+      .then((t) => alive && t !== null && setPlain(t))
+      .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [lockId, cipher]);
+  }, [lockId, cipher, pairId, id]);
 
   const unlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!cipher || !pw) return;
+    if (!pw) return;
     setState("busy");
-    const t = await decryptText(cipher, pw);
+    let t: string | null;
+    try {
+      t = await openLocked(cipher, pairId, id, pw);
+    } catch {
+      setState("many");
+      return;
+    }
     if (t === null) {
       setState("wrong");
       return;
@@ -114,7 +138,7 @@ function LockedBody({ lockId, cipher, subjects }: { lockId: string; cipher: stri
           value={pw}
           onChange={(e) => {
             setPw(e.target.value);
-            if (state === "wrong") setState("idle");
+            if (state === "wrong" || state === "many") setState("idle");
           }}
           placeholder="비밀번호"
           className="field"
@@ -126,6 +150,7 @@ function LockedBody({ lockId, cipher, subjects }: { lockId: string; cipher: stri
         </button>
       </div>
       {state === "wrong" ? <span className="mono lv-lock-err">비밀번호가 맞지 않아요.</span> : null}
+      {state === "many" ? <span className="mono lv-lock-err">여러 번 틀렸어요. 잠시 뒤에 다시 시도해 주세요.</span> : null}
     </form>
   );
 }

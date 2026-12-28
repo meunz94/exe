@@ -8,9 +8,9 @@ import { pairPath, useSite } from "../lib/site";
 import type { LogMeta, SubjectsFile } from "../lib/types";
 import { publicUrl } from "../lib/url";
 
-const PER_PAGE = 12;
+const PER_PAGE = 20;
 
-/** § 04 Log — 라벨 그리드 (사진 라벨은 두 칸) · 검색 · 구분(ORIGINAL/AU) 필터 · 페이지 */
+/** § 04 Log — 한 줄짜리 목록 · 검색 · 구분(ORIGINAL/AU) 필터 · 페이지 */
 export function Log() {
   const { pair, to } = useSite();
   const { navigate } = useRouter();
@@ -56,7 +56,6 @@ export function Log() {
             <h1 className="page-title">
               Log<sup>[{total}]</sup>
             </h1>
-            <span className="page-sub">단문 로그 백업</span>
           </div>
           <div className="lg-tools">
             <div className="lg-search">
@@ -80,11 +79,7 @@ export function Log() {
           </div>
         </div>
 
-        <div className="lg-grid">
-          {shown.map((l) => (
-            <LogLabel key={l.id} l={l} />
-          ))}
-        </div>
+        <LogList logs={shown} />
 
         {items.length === 0 ? <p className="muted center-note">검색 결과가 없어요.</p> : null}
 
@@ -104,7 +99,42 @@ export function Log() {
   );
 }
 
-/** 로그 라벨 한 장 (사진이 있으면 두 칸). 로그 목록과 모음집 항목 페이지가 같이 쓴다 */
+/** 로그 목록 — 한 줄에 한 편 (번호 · 제목과 소제목 · 구분과 태그 칩 · 날짜). 로그 화면과 AU 화면이 같이 쓴다 */
+export function LogList({ logs }: { logs: LogMeta[] }) {
+  const { to } = useSite();
+  return (
+    <ol className="lgl">
+      {logs.map((l) => (
+        <li key={l.id}>
+          <Link to={to("log", l.id)} aria-label={`No.${l.no} ${l.title}`} className="lgr">
+            <span className="lgr-no display">No. {l.no}</span>
+            <span className="lgr-main">
+              <span className="lgr-title">{l.title}</span>
+              <span className="lgr-ex muted">
+                {l._status === "hidden" ? <span className="mono lgr-state">HIDDEN</span> : l.locked ? <span className="mono lgr-state">LOCKED</span> : null}
+                {l.locked ? "비밀번호가 있어야 읽을 수 있는 글이에요." : l.subtitle || l.excerpt}
+              </span>
+            </span>
+            <span className="lgr-chips mono">
+              <span className="lgr-chip">{l.kind}</span>
+              {l.tags.map((t) => (
+                <span key={t} className="lgr-chip">
+                  #{t}
+                </span>
+              ))}
+            </span>
+            <span className="lgr-meta mono muted">
+              <span className="desktop-only">{dotDate(l.date)}</span>
+              <span className="mobile-only">{shortDate(l.date)}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** 로그 라벨 한 장 (사진이 있으면 두 칸). 모음집 항목 페이지가 쓴다 */
 export function LogLabel({ l }: { l: LogMeta }) {
   const { pair, to } = useSite();
   return (
@@ -125,7 +155,7 @@ export function LogLabel({ l }: { l: LogMeta }) {
       ) : null}
       <span className="lbl-title">{l.title}</span>
       <span className="lbl-notes">
-        <span className="mono lbl-notes-k">{l.locked ? "LOCKED" : "NOTES"}</span>
+        <span className="mono lbl-notes-k">{l._status === "hidden" ? "HIDDEN" : l.locked ? "LOCKED" : "NOTES"}</span>
         <span className="lbl-excerpt muted" style={{ WebkitLineClamp: l.photo ? 4 : 2 }}>
           {l.locked ? "비밀번호가 있어야 읽을 수 있는 글이에요." : l.subtitle || l.excerpt}
         </span>

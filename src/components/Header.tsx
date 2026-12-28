@@ -3,7 +3,9 @@ import ThemeToggle from "./ThemeToggle";
 import { BgmPlayer } from "./BgmPlayer";
 import { createPortal } from "react-dom";
 import { Link, useRouter } from "../lib/router";
-import { hasSection, useSite } from "../lib/site";
+import { hasSection, pairPath, useSite } from "../lib/site";
+import { useAuth } from "../lib/auth";
+import { DATA_FROM_API, useJson } from "../lib/data";
 import { PairSwitch } from "./PairSwitch";
 import { playNavTick } from "../lib/click";
 
@@ -13,6 +15,7 @@ export const SECTIONS: { id: string; label: string; ko: string }[] = [
   { id: "timeline", label: "Timeline", ko: "타임라인" },
   { id: "story", label: "Story", ko: "스토리" },
   { id: "log", label: "Log", ko: "로그" },
+  { id: "au", label: "AU", ko: "어나더 유니버스" }, // AU 가 한 편이라도 있는 홈에만 (관리자에게는 늘 보인다)
   { id: "diary", label: "Diary", ko: "일기장" },
   { id: "gallery", label: "Gallery", ko: "갤러리" },
   { id: "links", label: "Links", ko: "이웃 · 방명록" },
@@ -21,8 +24,10 @@ export const SECTIONS: { id: string; label: string; ko: string }[] = [
 /** 지금 홈이 쓰는 메뉴만 — 번호는 남은 것끼리 다시 매겨진다 */
 export function useSections() {
   const { pair, shelved } = useSite();
+  const { admin } = useAuth();
+  const au = useJson<unknown[]>(DATA_FROM_API && !shelved ? pairPath(pair, "au.json") : null, []);
   // 모음집에 넣은 페어의 홈은 한 장뿐이라 메뉴가 없다
-  return shelved ? [] : SECTIONS.filter((s) => hasSection(pair, s.id));
+  return shelved ? [] : SECTIONS.filter((s) => (s.id === "au" ? DATA_FROM_API && (au.length > 0 || admin === true) : hasSection(pair, s.id)));
 }
 
 /**
@@ -46,7 +51,7 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
   const backLink = back ? (
     <Link
       to={back.to}
-      className="hdr-back mono"
+      className="hdr-back display"
       onClick={(e) => {
         // 보던 목록(페이지·필터·스크롤)으로 돌아간다. 직접 링크로 들어왔으면 목록 첫 화면
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -54,7 +59,10 @@ export function Header({ right, back }: { right?: React.ReactNode; back?: { to: 
         goBack(back.to);
       }}
     >
-      ← {back.label}
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6" />
+      </svg>
+      {back.label}
     </Link>
   ) : null;
 

@@ -28,12 +28,11 @@ export function PairSwitch({ className = "", onClick, arrow = false }: { classNa
           </svg>
         </button>
       ) : (
-        <button ref={trigger} type="button" className={`pair-sw ${className}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-          <span className="pair-sw-name display wide">Homes</span>
-          <span className="pair-sw-count mono">{pad(pairs.length)}</span>
-          <span className="pair-sw-arrow" aria-hidden="true">
-            ↗
-          </span>
+        // 원 안의 우상향 화살표 — 홈 포탈로 나가는 입구
+        <button ref={trigger} type="button" className={`pair-sw ${className}`} aria-haspopup="dialog" aria-expanded={open} aria-label="홈 목록" onClick={() => setOpen(true)}>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3.5 10.5l7-7M5 3.5h5.5V9" />
+          </svg>
         </button>
       )}
       {open ? (

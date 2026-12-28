@@ -13,24 +13,17 @@ public/data/
   <pair>/subjects.json 인물 2명 + 주변 인물
   <pair>/timeline.json 챕터 (본문 · 장면 말풍선 · 관련 로그)
   <pair>/playlist.json BGM
-  <pair>/au.json       AU (id · title · synopsis · members · gallery · bg) — id 는 생성 순 번호
   <pair>/logs/*.md     로그 (frontmatter: no "001", date, kind ORIGINAL|AU, title, tags, photo, caption, chapter)
   <pair>/stories/*.md  스토리 (vol, title, abstract, affiliations, pages)
   <pair>/diary/*.md    일기 (no, date, author, weather, title)
 src/
-  App.tsx              라우팅 (/, /profile, /profile/:id, /timeline, /story[/:id], /log[/:id], /diary[/:id], /au, /links — 다른 페어는 /<pairId>/... )
+  App.tsx              라우팅 (/, /profile, /profile/:id, /timeline, /story[/:id], /log[/:id], /diary[/:id], /links — 다른 페어는 /<pairId>/... )
   pages/               섹션별 화면 · components/ 공용 조각 · lib/ 데이터·라우터·테마 · styles/ 토큰과 레이아웃
 scripts/
   build-content.mjs    md → logs.json / stories.json / diary.json (dev·build 때 자동)
   notion-sync.mjs      노션 → public/data  ·  notion-bootstrap.mjs  DB 생성  ·  optimize-images.mjs  webp 변환
 workers/guestbook-proxy.js   방명록 쓰기 프록시 (Cloudflare Worker)
 ```
-
-## AU 페이지
-
-`/au` 는 흰 바탕에 3D 모니터(`public/models/monitor.glb`) 한 대. 호버하면 스포트라이트가 켜지고 화면에 페어 이름·칩 수가 뜬다.
-누르면 `/au/chips` — 옛 사이트의 닌텐도 칩 라이브러리(카트리지 고리 → 삽입 → DS 화면 프로필/로그/갤러리)가 그대로 열린다.
-`/au/chips/<칩 id>` 로 바로 열 수도 있다. 3D 코드는 `src/au/` (three + react-three-fiber, 지연 로드).
 
 ## 실행
 
