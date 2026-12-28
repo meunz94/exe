@@ -4,20 +4,13 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "content": "node scripts/build-content.mjs",
-    "dev": "npm run content && vite",
-    "build": "npm run content && tsc -b && vite build",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "api": "cd worker && wrangler dev --port 8788 --ip 127.0.0.1",
     "api:migrate": "cd worker && wrangler d1 migrations apply DB --local",
-    "api:seed": "npm run content && node worker/scripts/seed.mjs",
-    "dev:api": "npm run content && VITE_DATA=api vite",
-    "prepare": "husky",
-    "images": "node scripts/optimize-images.mjs",
-    "notion:sync": "node --env-file-if-exists=.env scripts/notion-sync.mjs && npm run images",
-    "notion:bootstrap": "node --env-file-if-exists=.env scripts/notion-bootstrap.mjs",
-    "notion:seed": "node --env-file-if-exists=.env scripts/notion-seed.mjs"
+    "prepare": "husky"
   },
   "dependencies": {
     "react": "^19.2.4",

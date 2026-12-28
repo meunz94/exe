@@ -1,46 +1,28 @@
 # vance.zip — LIMBIC SYSTEM
 
 OC × 캐논 페어 아카이브. 2026-11 에 `LIMBIC SYSTEM — TRPG 아카이브` 시안대로 전면 재구성했다.
-Vite + React, GitHub Pages(커스텀 도메인 vance.zip). 콘텐츠는 노션에서 관리한다 → [docs/NOTION.md](docs/NOTION.md). 운영 준비 할 일 → [docs/SETUP-CHECKLIST.md](docs/SETUP-CHECKLIST.md).
+Vite + React, GitHub Pages(커스텀 도메인 vance.zip). 내용은 Cloudflare Worker API(`vance.zip/api`, D1 + R2)에 있고, 사이트에서 로그인해 고친다 → [docs/ADMIN-PLAN.md](docs/ADMIN-PLAN.md).
+2026-12-28 까지는 노션에서 관리했다(그때의 동기화 스크립트 · `public/data` 는 git 기록에 있다).
 
 ## 구조
 
 ```
-public/data/
-  site.json            기본 페어 · 배너 · 방명록 프록시 URL · AI 참여 게시판
-  pairs.json           페어 목록 (강조색, 거대 타이포, 초록, 슬라이드, 관계)
-  neighbors.json       이웃 배너 / links.json  외부 링크 / comments.json  댓글 / guestbook.json  방명록
-  <pair>/subjects.json 인물 2명 + 주변 인물
-  <pair>/timeline.json 챕터 (본문 · 장면 말풍선 · 관련 로그)
-  <pair>/playlist.json BGM
-  <pair>/logs/*.md     로그 (frontmatter: no "001", date, kind ORIGINAL|AU, title, tags, photo, caption, chapter)
-  <pair>/stories/*.md  스토리 (vol, title, abstract, affiliations, pages)
-  <pair>/diary/*.md    일기 (no, date, author, weather, title)
 src/
-  App.tsx              라우팅 (/, /profile, /profile/:id, /timeline, /story[/:id], /log[/:id], /diary[/:id], /links — 다른 페어는 /<pairId>/... )
-  pages/               섹션별 화면 · components/ 공용 조각 · lib/ 데이터·라우터·테마 · styles/ 토큰과 레이아웃
-scripts/
-  build-content.mjs    md → logs.json / stories.json / diary.json (dev·build 때 자동)
-  notion-sync.mjs      노션 → public/data  ·  notion-bootstrap.mjs  DB 생성  ·  optimize-images.mjs  webp 변환
-workers/guestbook-proxy.js   방명록 쓰기 프록시 (Cloudflare Worker)
+  App.tsx     라우팅 (/, /profile, /timeline, /story, /log, /au, /diary, /links, /admin, /backup — 다른 페어는 /<pairId>/...)
+  pages/      화면 · components/ 공용 조각 · lib/ 데이터·라우터·테마 · styles/ 토큰과 레이아웃
+worker/       API (Cloudflare Worker): src/index.js · migrations/ · scripts/(옮길 때 쓴 도구)
+workers/guestbook-proxy.js   방명록 쓰기 프록시
 ```
 
 ## 실행
 
 ```bash
 npm install
-npm run dev          # md 색인 생성 후 vite
-npm run build        # 색인 → tsc → vite build (dist/)
-npm run notion:sync  # .env 의 NOTION_TOKEN 으로 노션 내용 내려받기 + 이미지 최적화
+npm run api          # 로컬 API (wrangler dev, 처음엔 npm run api:migrate)
+npm run dev          # vite — /api 는 로컬 API 로. 실제 내용을 보려면 VZ_API=https://vance.zip npm run dev
+npm run build        # tsc → vite build (dist/)
+cd worker && npx wrangler deploy   # API 배포. 사이트는 main 에 푸시하면 배포된다
 ```
-
-## 손으로 글 쓰기 (노션 없이)
-
-`public/data/by/logs/009.md` 처럼 md 를 두면 빌드 때 목록에 들어간다. 본문 규칙:
-
-- `Vance: 대사` 로 시작하는 문단은 대본 블록. 두 번째 인물의 이름은 강조색.
-- 스토리·일기의 각주는 `[^1]` + 맨 아래 `[^1]: 내용`.
-- 로그의 `photo` 는 이미지 경로. 아직 사진이 없는데 사진 칸 레이아웃을 쓰려면 `photo: true`.
 
 ## 테마
 
@@ -49,5 +31,4 @@ npm run notion:sync  # .env 의 NOTION_TOKEN 으로 노션 내용 내려받기 +
 
 ## 이전 사이트
 
-2026-11-05 이전의 3D 책상 버전은 git 기록에 있다(`a86de81` ~ `bc4db8f`). 그때 쓰던 노션 DB ID 는
-`notion.config.json` 의 `legacy` 에 남겨 두었고 동기화에서는 읽지 않는다.
+2026-11-05 이전의 3D 책상 버전은 git 기록에 있다(`a86de81` ~ `bc4db8f`).

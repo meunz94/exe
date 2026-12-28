@@ -30,8 +30,6 @@ jobs:
       - name: Install and build
         run: |
           export VITE_BASE="/"
-          # 내용은 Cloudflare Worker API(vance.zip/api)에서 읽는다 — public/data 는 쓰지 않는다
-          export VITE_DATA=api
           npm ci
           npm run build
 

@@ -856,6 +856,9 @@ export function Backup({ id }: { id: string }) {
             <Icon name="grid" size={16} />
             관리
           </Link>
+          <Link className="btn icon" to={to()} title="홈으로" aria-label="홈으로">
+            <Icon name="home" size={18} />
+          </Link>
         </div>
       </aside>
 

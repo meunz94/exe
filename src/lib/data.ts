@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { publicUrl } from "./url";
 
 /**
- * 데이터를 읽는 곳. VITE_DATA=api 로 빌드하면 Worker(/api/data/…)에서, 아니면 빌드된 파일(public/data)에서 읽는다.
- * 두 쪽의 경로와 모양은 같다.
+ * 데이터를 읽는 곳 — Worker(/api/data/…). 예전에는 빌드된 파일(public/data)에서도 읽었으나 2026-12-28 노션을 끊으며 없앴다
+ * (VITE_DATA=static 은 그 방식으로 되돌려 볼 때만).
  */
-export const DATA_FROM_API = import.meta.env.VITE_DATA === "api";
+export const DATA_FROM_API = import.meta.env.VITE_DATA !== "static";
 const dataUrl = (path: string) => (DATA_FROM_API ? `/api/data/${path.split("/").map(encodeURIComponent).join("/")}` : publicUrl(`data/${path}`));
 
 const cache = new Map<string, Promise<unknown>>();

@@ -1919,9 +1919,6 @@ button.pf2-card[aria-expanded="true"] {
   width: 100%;
   margin: 0 auto;
 }
-.st-head {
-  padding-bottom: 48px;
-}
 .st-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -2120,9 +2117,10 @@ button.pf2-card[aria-expanded="true"] {
   width: 100%;
   margin: 0 auto;
 }
+/* 제목은 다른 목록(Story · Timeline · Gallery)과 같은 높이에 선다 — 검색 칸이 더 높아도 제목을 밀어 내리지 않는다 */
 .lg-head {
   gap: 32px;
-  padding-bottom: 56px;
+  align-items: flex-start;
 }
 .lg-tools {
   flex: 0 1 380px;
