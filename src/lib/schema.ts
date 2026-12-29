@@ -294,6 +294,8 @@ export const KINDS: Record<string, KindDef> = {
       { key: "title", label: "제목", type: "text" },
       { key: "sub", label: "제목 아래 한 줄", type: "text" },
       { key: "cover", label: "표지", type: "image" },
+      { key: "color", label: "띠 색 · 밝은 화면", type: "color", half: true },
+      { key: "colorDark", label: "띠 색 · 어두운 화면", type: "color", half: true },
       ...auProfile(1),
       ...auProfile(2),
       { key: "h3", label: "시놉시스", type: "head" },
@@ -312,6 +314,8 @@ export const KINDS: Record<string, KindDef> = {
       sub: f.sub,
       synopsis: f.synopsis,
       ...(s(f.cover) ? { cover: s(f.cover) } : {}),
+      ...(s(f.color).trim() ? { color: s(f.color).trim() } : {}),
+      ...(s(f.colorDark).trim() ? { colorDark: s(f.colorDark).trim() } : {}),
       profiles: [1, 2].map((n) => ({
         name: f[`p${n}_name`], sub: f[`p${n}_sub`], keywords: f[`p${n}_keywords`], brief: f[`p${n}_brief`], image: f[`p${n}_image`],
       })),

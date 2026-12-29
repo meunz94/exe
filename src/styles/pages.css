@@ -3451,42 +3451,201 @@ html[data-theme="dark"] .lbl-photo img {
   }
 }
 
-/* =========================================================== AU 목록 — 갤러리형 (표지 16:9) */
-.aug {
-  list-style: none;
+/* =========================================================== AU 목록 — 세로 띠 (올리면 가로로 길어진다) */
+.aus-wrap {
+  container-type: inline-size;
   margin: 0 0 56px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
 }
-.aug-item {
+/* 펴진 띠는 표지 규격(1920×1080)과 같은 16:9 — 접힌 띠들을 뺀 나머지 폭이 표지의 폭이고, 높이는 거기서 나온다 */
+.aus {
+  --bar: 64px;
+  --gap: 10px;
+  --aus-ease: 0.75s cubic-bezier(0.22, 0.61, 0.36, 1);
+  --h: max(220px, (100cqw - (var(--n) - 1) * (var(--bar) + var(--gap))) * 9 / 16);
+  --open: calc(var(--h) * 16 / 9);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--gap);
+  height: var(--h);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.aus::-webkit-scrollbar {
+  display: none;
+}
+.aus.is-many {
+  --bar: 40px;
+}
+.aus-item {
+  position: relative;
+  flex: none;
+  width: var(--bar);
+  overflow: hidden;
+  border-radius: 20px;
+  /* 띠 색 — AU 에 고른 색이 있으면 그 줄의 style 이 이 두 값을 덮는다 */
+  --aus-bg: var(--accent);
+  --aus-fg: var(--accent-fg);
+  background: var(--aus-bg);
+  color: var(--aus-fg);
+  transition: width var(--aus-ease);
+}
+.aus-item:nth-child(even) {
+  --aus-bg: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  --aus-fg: var(--accent);
+}
+.aus-item.is-open {
+  width: var(--open);
+}
+.aus-link {
+  position: absolute;
+  inset: 0;
   display: block;
   color: inherit;
   text-decoration: none;
 }
-.aug-cover {
-  display: block;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--hairline);
-  border-radius: 8px;
+.aus-link:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
 }
-.aug-cover img {
-  display: block;
-  width: 100%;
-  height: 100%;
+/* 표지는 늘 펴진 크기 그대로 띠 가운데에 놓인다 — 띠가 열리며 가려진 부분이 드러날 뿐, 그림 크기는 변하지 않는다 */
+.aus-cover {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--open);
+  max-width: none;
+  height: var(--h);
+  transform: translateX(-50%);
   object-fit: cover;
-  transition: transform 0.4s ease;
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
-.aug-item:hover .aug-cover img,
-.aug-item:focus-visible .aug-cover img {
-  transform: scale(1.03);
+.aus-item.is-open .aus-cover {
+  opacity: 1;
 }
+/* 접힌 띠의 세로 제목 — 아래에서 위로 읽는다 */
+.aus-vt {
+  position: absolute;
+  top: 20px;
+  bottom: 64px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  /* 한글은 세로쓰기에서 글자가 바로 서므로(그대로 180° 돌리면 거꾸로 뒤집힌다) 영문처럼 눕혀서 돌린다 */
+  text-orientation: sideways;
+  transform: rotate(180deg);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 0.4s ease;
+}
+.aus-item.is-open .aus-vt {
+  opacity: 0;
+}
+/* 가로 제목은 좁은 화면의 접힌 띠에서만 쓴다 — 펴진 띠에는 제목이 없다 */
+.aus-ht {
+  display: none;
+}
+/* 펴진 띠 왼쪽 아래의 화살표 — 누르면 자세히 보러 간다 */
+.aus-go {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.aus-item.is-open .aus-go {
+  opacity: 1;
+  transition: opacity 0.4s ease 0.3s;
+}
+/* 번호 — 접힌 띠에서는 아래 가운데, 펴지면 그대로 오른쪽 아래가 된다 */
+.aus-no {
+  position: absolute;
+  right: calc((min(var(--bar), 100%) - 32px) / 2);
+  bottom: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* 좁은 화면 — 띠가 가로로 누워 위에서 아래로 쌓이고, 누른 띠가 아래로 펴진다 */
 @media (max-width: 720px) {
-  .aug {
-    grid-template-columns: 1fr;
-    gap: 16px;
+  .aus {
+    --bar: 52px;
+    --gap: 8px;
+    --h: 56.25cqw;
+    --open: 100cqw;
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+  .aus.is-many {
+    --bar: 52px;
+  }
+  .aus-wrap {
     margin-top: 24px;
+  }
+  .aus-item {
+    width: auto;
+    height: var(--bar);
+    border-radius: 16px;
+    transition: height var(--aus-ease);
+  }
+  .aus-item.is-open {
+    width: auto;
+    height: var(--h);
+  }
+  .aus-cover {
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .aus-vt {
+    display: none;
+  }
+  .aus-ht {
+    display: block;
+    position: absolute;
+    left: 20px;
+    right: 56px;
+    bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 32px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.4s ease;
+  }
+  .aus-item.is-open .aus-ht {
+    opacity: 0;
+  }
+  .aus-go {
+    left: 10px;
+    bottom: 10px;
+  }
+  .aus-no {
+    bottom: 10px;
   }
 }

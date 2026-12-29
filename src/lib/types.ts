@@ -193,6 +193,9 @@ export interface AuMeta {
   synopsis: string;
   /** 카트리지 앞면의 표지 그림 */
   cover?: string;
+  /** 목록에서 접힌 띠의 색 — 비우면 페어 강조색이 번갈아 칠해진다. colorDark 를 비우면 어두운 화면에서도 color 를 쓴다 */
+  color?: string;
+  colorDark?: string;
   profiles: AuProfile[];
   _status?: "hidden";
 }
