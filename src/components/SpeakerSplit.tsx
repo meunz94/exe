@@ -101,10 +101,33 @@ function build(row: Row, names: string[], opt: { split: boolean; unquote: boolea
  * 화자 분리 — 글(전체 또는 고른 부분)을 AI 에 보내 문단마다 누가 말했는지 받아 오고,
  * 확인 화면에서 이름을 고친 뒤 `이름: 대사` 꼴로 돌려준다.
  */
-export function SpeakerSplit({ text, chars, onApply, onClose }: { text: string; chars: SpeakerChar[]; onApply: (next: string) => void; onClose: () => void }) {
+export function SpeakerSplit({
+  text,
+  chars,
+  sets,
+  setId,
+  onSet,
+  onApply,
+  onClose,
+}: {
+  text: string;
+  chars: SpeakerChar[];
+  /** 고를 수 있는 화자 묶음(본편 · AU) — 바꾸면 그 묶음으로 처음부터 다시 읽는다 */
+  sets?: { id: string; label: string }[];
+  setId?: string;
+  onSet?: (id: string) => void;
+  onApply: (next: string) => void;
+  onClose: () => void;
+}) {
   const parts = useMemo(() => plan(text), [text]);
   const names = useMemo(() => chars.map((c) => c.label), [chars]);
   const [rows, setRows] = useState<Row[] | null>(null);
+  // 묶음이 바뀌면 앞의 결과를 버리고 다시 읽는다
+  const [seenChars, setSeenChars] = useState(chars);
+  if (seenChars !== chars) {
+    setSeenChars(chars);
+    setRows(null);
+  }
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [split, setSplit] = useState(false);
@@ -196,7 +219,18 @@ export function SpeakerSplit({ text, chars, onApply, onClose }: { text: string; 
     onApply(next.join(""));
   };
 
-  const options = ["", ...names, UNKNOWN];
+  // 여러 화자가 같은 이름으로 적히면(예: 별명 둘이 한 인물로) 고르는 칸에는 한 번만 나온다
+  const options = ["", ...new Set(names), UNKNOWN];
+  const picker =
+    sets && sets.length > 1 && onSet ? (
+      <select className="sp-set" value={setId} aria-label="화자 묶음" onChange={(e) => onSet(e.target.value)}>
+        {sets.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.label}
+          </option>
+        ))}
+      </select>
+    ) : null;
   const changed = rows?.filter((r) => r.who).length ?? 0;
 
   // 읽는 동안(과 실패했을 때)은 편집기 위에 작은 창만 띄운다. 결과가 오면 확인 화면으로 넘어간다
@@ -218,6 +252,7 @@ export function SpeakerSplit({ text, chars, onApply, onClose }: { text: string; 
     <div className="sp" role="dialog" aria-label="화자 분리">
       <header className="sp-top">
         <b>화자 분리</b>
+        {picker}
         <span className="mono muted sp-count">{rows ? `대사 ${changed} · 전체 ${rows.length} 문단` : ""}</span>
         <button type="button" className="ed-mini mono" onClick={onClose}>
           취소

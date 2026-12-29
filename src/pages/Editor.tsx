@@ -3,14 +3,15 @@ import { Icon } from "../components/Icon";
 import { Blocks } from "../components/Blocks";
 import { Markdown } from "../components/Markdown";
 import { useTitle } from "../components/Head";
-import { KIND_LABEL, KIND_SECTION, deletePost, getPost, getRevision, listRevisions, savePost, uploadImage, type PostKind, type PostStatus } from "../lib/admin";
+import { KIND_LABEL, KIND_SECTION, deletePost, getPost, getRevision, listEntries, listRevisions, savePost, uploadImage, type Entry, type PostKind, type PostStatus } from "../lib/admin";
+import { CAST_MAIN, castFromProfile, castIdOfAu, speakersOf, toSpeakerChars } from "../lib/cast";
 import { useAuth } from "../lib/auth";
 import { splitFootnotes } from "../lib/content";
 import { clearDataCache, useJson } from "../lib/data";
 import { useRouter } from "../lib/router";
 import { pairPath, useSite, useSubjectColors } from "../lib/site";
 import type { AuMeta, Chapter, SubjectsFile } from "../lib/types";
-import { SpeakerSplit, type SpeakerChar } from "../components/SpeakerSplit";
+import { SpeakerSplit } from "../components/SpeakerSplit";
 import { publicUrl } from "../lib/url";
 
 type Fields = Record<string, string>;
@@ -75,16 +76,26 @@ export function Editor({ kind, id }: { kind: PostKind; id: string }) {
   const { navigate } = useRouter();
   const { subjects, people } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), { subjects: [], people: [] });
   const aus = useJson<AuMeta[]>(kind === "log" ? pairPath(pair, "au.json") : null, []);
-  // 화자 후보: 이 페어의 인물 + 주변 인물 (그 밖은 ???)
-  const speakerChars = useMemo<SpeakerChar[]>(() => {
-    const seen = new Set<string>();
+  // 화자 후보는 관리 화면 "화자" 탭의 묶음에서 온다 (그 밖은 ???). 글 속의 이름은 인물 ID 로 적는다 (`vance: 대사`) — 화면에서는 그 인물의 색·이름으로 바뀐다
+  const [casts, setCasts] = useState<Entry[]>([]);
+  useEffect(() => {
+    let live = true;
+    listEntries("cast", pair.id)
+      .then((rows) => live && setCasts(rows))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [pair.id]);
+  /** 고를 수 있는 묶음: 본편(저장한 적 없으면 인물 + 주변 인물) + 화자가 든 AU 묶음 */
+  const speakerSets = useMemo(() => {
+    const main = casts.find((e) => e.id === CAST_MAIN);
     return [
-      // 글 속의 이름은 인물 ID 로 적는다 (`vance: 대사`) — 화면에서는 그 인물의 색·이름으로 바뀐다
-      ...subjects.map((x) => ({ label: x.id, name: x.name, aliases: [x.big, x.id].filter((a) => a && a !== x.name).join(", "), desc: x.role })),
-      ...people.map((x) => ({ label: x.name, name: x.name, desc: x.rels ? Object.values(x.rels).map((r) => r?.relation).filter(Boolean).join(" · ") : x.relation })),
-    ].filter((c) => c.name && !seen.has(c.label) && seen.add(c.label));
-  }, [subjects, people]);
-  const [splitting, setSplitting] = useState<{ text: string; start: number; end: number } | null>(null);
+      { id: CAST_MAIN, label: "본편", chars: toSpeakerChars(main ? speakersOf(main) : castFromProfile(subjects, people)) },
+      ...aus.map((a) => ({ id: castIdOfAu(a.id), label: `AU · ${a.title}`, chars: toSpeakerChars(speakersOf(casts.find((e) => e.id === castIdOfAu(a.id)))) })).filter((x) => x.chars.length),
+    ];
+  }, [casts, subjects, people, aus]);
+  const [splitting, setSplitting] = useState<{ text: string; start: number; end: number; set: string } | null>(null);
   const chapters = useJson<Chapter[]>(kind === "story" ? pairPath(pair, "timeline.json") : null, []);
   const speakerColors = useSubjectColors(subjects);
 
@@ -440,7 +451,8 @@ export function Editor({ kind, id }: { kind: PostKind; id: string }) {
                   const some = el.selectionEnd > el.selectionStart;
                   const start = some ? el.selectionStart : 0;
                   const end = some ? el.selectionEnd : body.length;
-                  setSplitting({ text: body.slice(start, end), start, end });
+                  // AU 로그는 그 AU 의 묶음만 쓴다 (묶음이 비어 있으면 본편)
+                  setSplitting({ text: body.slice(start, end), start, end, set: kind === "log" && fields.kind === "AU" && fields.au ? castIdOfAu(fields.au) : CAST_MAIN });
                 }}
               >
                 <Icon name="speakers" size={18} />
@@ -595,7 +607,10 @@ export function Editor({ kind, id }: { kind: PostKind; id: string }) {
       {splitting ? (
         <SpeakerSplit
           text={splitting.text}
-          chars={speakerChars}
+          chars={(speakerSets.find((x) => x.id === splitting.set) ?? speakerSets[0]).chars}
+          sets={speakerSets}
+          setId={(speakerSets.find((x) => x.id === splitting.set) ?? speakerSets[0]).id}
+          onSet={(set) => setSplitting({ ...splitting, set })}
           onClose={() => setSplitting(null)}
           onApply={(next) => {
             setBody((b) => b.slice(0, splitting.start) + next + b.slice(splitting.end));

@@ -38,7 +38,8 @@ const PAIR_LISTS = { timeline: "chapter", logs: "log", stories: "story", diary: 
 const GLOBAL_LISTS = { links: "link", neighbors: "neighbor", comments: "comment", guestbook: "guest" };
 /** 본문이 있는 폴더 → kind */
 const BODIES = { logs: "log", stories: "story", diary: "diary" };
-const KINDS = new Set([...Object.values(PAIR_LISTS), ...Object.values(GLOBAL_LISTS), "subject", "person"]);
+// cast = 화자 분리에 쓰는 인물 묶음 (관리 화면에서만 읽는다 — 공개 목록으로는 나가지 않는다)
+const KINDS = new Set([...Object.values(PAIR_LISTS), ...Object.values(GLOBAL_LISTS), "subject", "person", "cast"]);
 
 class HttpError extends Error {
   constructor(status, message) {

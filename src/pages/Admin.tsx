@@ -9,6 +9,7 @@ import { KINDS, PAIR_FIELDS, SITE_FIELDS, formToPair, formToSite, fromForm, pair
 import { pairPath, useSite } from "../lib/site";
 import type { Slide, StoryMeta, SubjectsFile } from "../lib/types";
 import { publicUrl } from "../lib/url";
+import { CastAdmin } from "./CastAdmin";
 
 const PAIR_KINDS = ["subject", "person", "chapter", "gallery", "track", "au"];
 const GLOBAL_KINDS = ["neighbor", "guest", "comment"];
@@ -44,6 +45,7 @@ export function Admin({ id, sub }: { id: string; sub: string }) {
   if (def) body = sub ? <EntryForm key={`${pair.id}/${id}/${sub}`} def={def} id={sub} /> : <EntryList key={`${pair.id}/${id}`} def={def} />;
   else if (id === "pairs") body = sub ? <PairForm key={sub} id={sub} /> : <PairList />;
   else if (id === "site") body = <SiteForm />;
+  else if (id === "cast") body = <CastAdmin key={pair.id} />;
 
   return (
     <div className="am" data-depth={!id ? 0 : !sub ? 1 : 2}>
@@ -64,7 +66,7 @@ export function Admin({ id, sub }: { id: string; sub: string }) {
 const MENU_ICON: Record<string, IconName> = {
   pair: "settings", subject: "user", person: "users", chapter: "clock", gallery: "image", track: "music", au: "layers",
   log: "file", story: "book", diary: "calendar", backup: "archive", pairs: "grid", site: "settings",
-  link: "link", neighbor: "home", guest: "message", comment: "comment",
+  link: "link", neighbor: "home", guest: "message", comment: "comment", cast: "speakers",
 };
 function Menu({ current }: { current: string }) {
   const { pair, pairs, site, to } = useSite();
@@ -90,6 +92,7 @@ function Menu({ current }: { current: string }) {
       </label>
       {item("pair", "페어 설정", to("admin", "pairs", pair.id))}
       {PAIR_KINDS.map((k) => item(k, KINDS[k].label, to("admin", k)))}
+      {item("cast", "화자", to("admin", "cast"))}
       <span className="mono muted am-menu-h">글</span>
       {item("log", "로그", to("log"))}
       {item("diary", "일기", to("diary"))}
@@ -110,7 +113,7 @@ function useCtx(count = 0): FormCtx {
 }
 const scopeOf = (def: KindDef, pairId: string) => (def.scope === "pair" ? pairId : "");
 
-function Top({ back, backLabel, title, count, narrowBack, children }: { back: string; backLabel: string; title: string; narrowBack?: boolean; count?: number; children?: React.ReactNode }) {
+export function Top({ back, backLabel, title, count, narrowBack, children }: { back: string; backLabel: string; title: string; narrowBack?: boolean; count?: number; children?: React.ReactNode }) {
   return (
     <header className="am-top">
       {/* narrowBack: 옆 메뉴가 보이는 넓은 화면에서는 숨긴다 (좁은 화면에서는 메뉴로 돌아가는 유일한 길) */}
@@ -140,6 +143,12 @@ function EntryList({ def }: { def: KindDef }) {
   const [openId, setOpenId] = useState("");
   // 넓은 화면의 타임라인 · 플레이리스트 · AU 는 목록 오른쪽에 편집 칸을 따로 둔다 (좁으면 그 줄 아래에 펼치거나, AU 는 편집 페이지로 간다)
   const wide = useWide();
+  const pane = useRef<HTMLDivElement>(null);
+  // 아래쪽 줄을 눌러 열면 편집 칸의 머리가 보이게 화면을 맞춘다
+  useEffect(() => {
+    const el = pane.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+  }, [openId]);
   const side = wide && (def.kind === "chapter" || def.kind === "track" || def.kind === "au");
   /** 누르면 이 화면 안에서 열리는 목록인지 */
   const here = def.inline || side;
@@ -274,7 +283,7 @@ function EntryList({ def }: { def: KindDef }) {
           </li>
         ))}
       </ol>
-      {side && openId ? <div className="am-acc-body am-pane">{form(openId)}</div> : null}
+      {side && openId ? <div ref={pane} className="am-acc-body am-pane">{form(openId)}</div> : null}
       </div>
       {rows && rows.length === 0 ? <p className="muted am-empty">아직 없어요.</p> : null}
       <input ref={pick} type="file" accept="image/*" multiple hidden onChange={(e) => { addImages([...(e.target.files ?? [])]); e.target.value = ""; }} />
@@ -591,7 +600,7 @@ function Fields({ fields, form, setForm, ctx }: { fields: Field[]; form: Form; s
 }
 
 /** 폼 아래(좁은 화면은 화면 아래에 붙는) 저장 줄 */
-function SaveBar({ note, error, busy, dirty, onSave, onDelete }: { note: string; error: boolean; busy: boolean; dirty: boolean; onSave: () => void; onDelete?: () => void }) {
+export function SaveBar({ note, error, busy, dirty, onSave, onDelete }: { note: string; error: boolean; busy: boolean; dirty: boolean; onSave: () => void; onDelete?: () => void }) {
   const [sure, setSure] = useState(false);
   return (
     <div className="am-save">
