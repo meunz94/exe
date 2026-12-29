@@ -1732,11 +1732,18 @@ button.pf2-card[aria-expanded="true"] {
   justify-content: center;
   position: relative;
 }
+/* 세로선은 챕터 사이 여백(위아래 72px)까지 건너가 처음 점에서 마지막 챕터 끝까지 한 줄로 이어진다 */
 .tl-axis-line {
   position: absolute;
-  top: 18px;
-  bottom: 0;
+  top: -72px;
+  bottom: -72px;
   border-left: 1px dotted var(--line);
+}
+.tl-chapter:first-of-type .tl-axis-line {
+  top: 18px;
+}
+.tl-chapter:last-of-type .tl-axis-line {
+  bottom: 0;
 }
 .tl-axis-dot {
   position: relative;
@@ -1834,11 +1841,26 @@ button.pf2-card[aria-expanded="true"] {
 
 @media (max-width: 1000px) {
   .tl-chapter {
+    position: relative;
     display: block;
     padding: 24px 0 32px;
   }
+  /* 좁은 폭에서도 세로선은 끊기지 않는다 — 둘째 챕터부터는 챕터 높이 전체(위아래 여백 포함)에 선을 긋고,
+     큰 번호는 본문과 같은 만큼 들여 써서 선이 번호 왼쪽을 지나가게 한다 */
+  .tl-chapter:not(:first-of-type)::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dotted var(--line);
+  }
+  .tl-chapter:last-of-type::before {
+    bottom: 32px;
+  }
   .tl-num-col {
     flex: none;
+    margin-left: 20px;
   }
   .tl-sticky {
     position: sticky;
@@ -1885,13 +1907,17 @@ button.pf2-card[aria-expanded="true"] {
     background: var(--tl-dot, var(--fg));
     z-index: 1;
   }
-  .tl-body::after {
+  /* 첫 챕터의 선은 첫 점에서 시작해 아래 여백까지 내려가 다음 챕터의 선과 만난다 */
+  .tl-chapter:first-of-type .tl-body::after {
     content: "";
     position: absolute;
     left: 0;
     top: 22px;
-    bottom: 0;
+    bottom: -32px;
     border-left: 1px dotted var(--line);
+  }
+  .tl-chapter:first-of-type:last-of-type .tl-body::after {
+    bottom: 0;
   }
   .tl-title {
     font-size: 19px;
