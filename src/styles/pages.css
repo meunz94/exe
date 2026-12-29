@@ -3637,8 +3637,10 @@ html[data-theme="dark"] .lbl-photo img {
   /* 한글은 세로쓰기에서 글자가 바로 서므로(그대로 180° 돌리면 거꾸로 뒤집힌다) 영문처럼 눕혀서 돌린다 */
   text-orientation: sideways;
   transform: rotate(180deg);
+  /* 가로로 넓은 글자(Archivo 의 폭 125%) — 한글은 폭 축이 없는 Pretendard 로 나와 그대로다 */
+  font-stretch: 125%;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -3728,6 +3730,7 @@ html[data-theme="dark"] .lbl-photo img {
     left: 20px;
     right: 56px;
     bottom: 10px;
+    font-stretch: 125%;
     font-size: 13px;
     font-weight: 700;
     line-height: 32px;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTitle } from "../components/Head";
 import { Header } from "../components/Header";
 import { useAuth } from "../lib/auth";
@@ -23,6 +23,34 @@ export function Au({ id }: { id: string }) {
   const logs = useJson<LogMeta[]>(pairPath(pair, "logs.json"), []);
   const au = id ? list?.find((a) => a.id === id) : undefined;
   useTitle(`${au ? au.title : "AU"} — ${pair.name}`);
+
+  // 나란히 놓인 카드의 이름 높이를 맞춘다 — 소개 줄 수가 달라도 소개 칸을 가장 긴 쪽 높이로 맞춰, 이름이 더 높은 쪽에 나란히 선다
+  const levelNames = useCallback((grid: HTMLElement | null) => {
+    if (!grid) return;
+    const run = () => {
+      const cards = [...grid.querySelectorAll<HTMLElement>(".pf2-card")];
+      const briefs = cards.map((c) => c.querySelector<HTMLElement>(".au-brief"));
+      // 소개가 없는 카드의 빈 칸은 평소에는 접어 둔다(간격이 남지 않게) — 높이를 맞출 때만 편다
+      briefs.forEach((b) => {
+        if (!b) return;
+        b.style.minHeight = "";
+        b.style.display = b.childElementCount ? "" : "none";
+      });
+      // 좁은 화면에서 카드가 위아래로 쌓이면 맞출 것이 없다
+      if (cards.length < 2 || cards.some((c) => c.offsetTop !== cards[0].offsetTop)) return;
+      const tall = Math.max(...briefs.map((b) => b?.offsetHeight ?? 0));
+      if (!tall) return;
+      briefs.forEach((b) => {
+        if (!b) return;
+        b.style.display = "";
+        b.style.minHeight = `${tall}px`;
+      });
+    };
+    run();
+    const watch = new ResizeObserver(run);
+    watch.observe(grid);
+    return () => watch.disconnect();
+  }, []);
 
   if (id) {
     if (!list) return <div className="page au"><Header back={{ to: to("au"), label: "AU" }} /></div>;
@@ -52,7 +80,7 @@ export function Au({ id }: { id: string }) {
               {au.sub ? <span className="page-sub">{au.sub}</span> : null}
             </div>
           </div>
-          <section className="pf2-grid" style={{ "--n": Math.max(1, people.length) } as React.CSSProperties}>
+          <section ref={levelNames} className="pf2-grid" style={{ "--n": Math.max(1, people.length) } as React.CSSProperties}>
             {people.map((p, i) => (
               <article key={i} className="pf2-item">
                 {p.role ? (
@@ -73,13 +101,11 @@ export function Au({ id }: { id: string }) {
                         </span>
                       ) : null}
                     </span>
-                    {p.brief?.length ? (
-                      <span className="au-brief">
-                        {p.brief.map((t) => (
-                          <span key={t}>{t}</span>
-                        ))}
-                      </span>
-                    ) : null}
+                    <span className="au-brief">
+                      {(p.brief ?? []).map((t) => (
+                        <span key={t}>{t}</span>
+                      ))}
+                    </span>
                   </span>
                 </div>
               </article>
@@ -87,7 +113,6 @@ export function Au({ id }: { id: string }) {
           </section>
           {au.synopsis ? (
             <section className="pf2-synopsis">
-              <span className="tag">Synopsis</span>
               <p>{au.synopsis}</p>
             </section>
           ) : null}
