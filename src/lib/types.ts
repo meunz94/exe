@@ -188,6 +188,10 @@ export interface AuProfile {
   /** 특징 몇 줄 */
   brief: string[];
   image: string;
+  /** 카드 안에서 그림의 어느 자리를 보일지 ("x% y%") — 비우면 위쪽 가운데 */
+  imagePos?: string;
+  /** 그림 확대 배율 (1~3) — 비우면 틀을 꽉 채우는 크기 그대로 */
+  imageZoom?: number;
 }
 
 /** AU(Another Universe) 한 편 — 인물 카드 2장 + 시놉시스. 이 AU 의 로그는 LogMeta.au 로 묶인다 */

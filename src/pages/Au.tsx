@@ -61,7 +61,7 @@ export function Au({ id }: { id: string }) {
                   </span>
                 ) : null}
                 <div className="pf2-card">
-                  {p.image ? <img src={publicUrl(p.image)} alt="" className="pf2-img" /> : null}
+                  {p.image ? <img src={publicUrl(p.image)} alt="" className="pf2-img" style={framed(p.imagePos, p.imageZoom)} /> : null}
                   <span className="pf2-text">
                     {/* 큰 이름 오른쪽에 두 줄(작은 윗줄 · 아랫줄)이 붙고, 그 아래에 소개가 글머리표 없이 줄글로 온다 */}
                     <span className="pf2-head">
@@ -117,6 +117,13 @@ export function Au({ id }: { id: string }) {
       </div>
     </div>
   );
+}
+
+/** 관리 화면에서 정한 그림의 자리·확대 — 확대는 보이는 자리를 중심으로 커진다(관리 화면의 틀과 같은 계산) */
+function framed(pos?: string, zoom?: number): React.CSSProperties | undefined {
+  if (!pos && !(zoom && zoom > 1)) return undefined;
+  const at = pos || "50% 0%";
+  return { objectPosition: at, ...(zoom && zoom > 1 ? { transform: `scale(${zoom})`, transformOrigin: at } : {}) };
 }
 
 /** 띠 색 위에 올릴 글자색 — 밝은 색이면 검정, 어두운 색이면 흰색 */

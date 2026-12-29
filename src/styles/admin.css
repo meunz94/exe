@@ -1907,3 +1907,45 @@
     display: none;
   }
 }
+
+/* ── 잘려 보이는 그림의 자리 잡기: 화면에 나올 틀 그대로 보여 주고 끌어서 움직인다 */
+.ed-photo.has-frame {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.am-frame-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+}
+.am-frame {
+  width: 200px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--pt-n100, var(--hairline));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.am-frame:active {
+  cursor: grabbing;
+}
+.ed-photo .am-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  pointer-events: none;
+}
+.am-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 200px;
+}
+.am-zoom input {
+  flex: 1;
+  min-width: 0;
+}

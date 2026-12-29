@@ -27,6 +27,8 @@ export interface Field {
   toggle?: { key: string; label: string };
   /** 그림 칸: 썸네일을 자르지 않고 그림 전체를 보여 준다 (배너) */
   whole?: boolean;
+  /** 그림 칸: 화면에서 잘려 보이는 그림 — 그 틀(가로/세로 비율)을 보여 주고 끌어서 보일 자리를, 막대로 확대를 정한다. 자리는 posKey 칸에 "x% y%", 확대는 zoomKey 칸에 배율(1~3)로 들어간다 */
+  frame?: { ratio: number; posKey: string; zoomKey: string };
   /** 두 칸을 다 쓰지 않고 반 칸 */
   half?: boolean;
   options?: (ctx: FormCtx) => [string, string][];
@@ -131,7 +133,7 @@ const auProfile = (n: 1 | 2): Field[] => [
   { key: `p${n}_alt`, label: "이름 옆 윗줄", type: "text", half: true },
   { key: `p${n}_sub`, label: "이름 옆 아랫줄", type: "text", half: true },
   { key: `p${n}_brief`, label: "특징", type: "lines", rows: 4 },
-  { key: `p${n}_image`, label: "그림", type: "image" },
+  { key: `p${n}_image`, label: "그림", type: "image", frame: { ratio: 5 / 6, posKey: `p${n}_imagePos`, zoomKey: `p${n}_imageZoom` } },
 ];
 
 export const KINDS: Record<string, KindDef> = {
@@ -307,7 +309,7 @@ export const KINDS: Record<string, KindDef> = {
     load: (d) => {
       const out: Form = { ...d };
       ((d.profiles as Form[]) ?? []).slice(0, 2).forEach((p, i) => {
-        for (const k of ["name", "role", "roleColor", "roleColorDark", "alt", "sub", "brief", "image"]) out[`p${i + 1}_${k}`] = p[k];
+        for (const k of ["name", "role", "roleColor", "roleColorDark", "alt", "sub", "brief", "image", "imagePos", "imageZoom"]) out[`p${i + 1}_${k}`] = p[k];
       });
       return out;
     },
@@ -320,7 +322,7 @@ export const KINDS: Record<string, KindDef> = {
       ...(s(f.color).trim() ? { color: s(f.color).trim() } : {}),
       ...(s(f.colorDark).trim() ? { colorDark: s(f.colorDark).trim() } : {}),
       profiles: [1, 2].map((n) => ({
-        name: f[`p${n}_name`], role: f[`p${n}_role`], roleColor: s(f[`p${n}_roleColor`]).trim(), roleColorDark: s(f[`p${n}_roleColorDark`]).trim(), alt: f[`p${n}_alt`], sub: f[`p${n}_sub`], brief: f[`p${n}_brief`], image: f[`p${n}_image`],
+        name: f[`p${n}_name`], role: f[`p${n}_role`], roleColor: s(f[`p${n}_roleColor`]).trim(), roleColorDark: s(f[`p${n}_roleColorDark`]).trim(), alt: f[`p${n}_alt`], sub: f[`p${n}_sub`], brief: f[`p${n}_brief`], image: f[`p${n}_image`], ...(s(f[`p${n}_image`]) && s(f[`p${n}_imagePos`]) ? { imagePos: s(f[`p${n}_imagePos`]) } : {}), ...(s(f[`p${n}_image`]) && Number(f[`p${n}_imageZoom`]) > 1 ? { imageZoom: Math.min(3, Number(f[`p${n}_imageZoom`])) } : {}),
       })),
     }),
   },
@@ -469,6 +471,11 @@ export function toForm(fields: Field[], data: Form, load?: (d: Form) => Form): F
     else if (f.type === "lines") out[f.key] = Array.isArray(v) ? v.join("\n") : s(v);
     else if (f.type === "tags") out[f.key] = Array.isArray(v) ? v.join(", ") : s(v);
     else out[f.key] = s(v);
+    // 그림의 자리(끌어서 정하는 값)는 따로 칸이 없으므로 그림 칸에 딸려 오간다
+    if (f.frame) {
+      out[f.frame.posKey] = s(d[f.frame.posKey]);
+      out[f.frame.zoomKey] = s(d[f.frame.zoomKey]);
+    }
   }
   return out;
 }
@@ -484,6 +491,10 @@ export function fromForm(fields: Field[], form: Form): Form {
     if (f.type === "lines") out[f.key] = lines(v);
     else if (f.type === "tags") out[f.key] = s(v).split(/[,\n]/).map((t) => t.trim().replace(/^#/, "")).filter(Boolean);
     else out[f.key] = v;
+    if (f.frame) {
+      out[f.frame.posKey] = form[f.frame.posKey];
+      out[f.frame.zoomKey] = form[f.frame.zoomKey];
+    }
   }
   return out;
 }

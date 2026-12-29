@@ -353,7 +353,56 @@ function ChapterBodies({ chapter }: { chapter: string }) {
 
 /* ───────── 입력 칸 ───────── */
 
-function ImageField({ value, onChange, whole }: { value: string; onChange: (v: string) => void; whole?: boolean }) {
+/** "x% y%" → [x, y] (0~100). 비었거나 읽을 수 없으면 위쪽 가운데 */
+function readPos(pos: string): [number, number] {
+  const m = /^\s*([\d.]+)%\s+([\d.]+)%\s*$/.exec(pos);
+  return m ? [Math.min(100, Number(m[1])), Math.min(100, Number(m[2]))] : [50, 0];
+}
+
+/**
+ * 잘려 보이는 그림의 자리 잡기 — 화면에 나올 틀(비율)을 그대로 보여 주고, 그림을 끌어서 틀 안에 보일 자리를, 막대로 확대를 정한다.
+ * 확대 1 은 틀을 꽉 채우는 크기 — 그보다 작게는 못 줄인다(빈 자리가 생기므로). 그림은 틀 밖으로 넘치는 만큼만 움직인다.
+ */
+function FrameField({ src, ratio, pos, onPos, zoom, onZoom }: { src: string; ratio: number; pos: string; onPos: (v: string) => void; zoom: number; onZoom: (v: number) => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; px: number; py: number; ox: number; oy: number } | null>(null);
+  const [px, py] = readPos(pos);
+  const down = (e: React.PointerEvent<HTMLDivElement>) => {
+    const img = box.current?.querySelector("img");
+    if (!box.current || !img || !img.naturalWidth) return;
+    const { width: w, height: h } = box.current.getBoundingClientRect();
+    const scale = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    // 틀 밖으로 넘치는 길이 — 이만큼만 움직일 수 있다
+    drag.current = { x: e.clientX, y: e.clientY, px, py, ox: img.naturalWidth * scale * zoom - w, oy: img.naturalHeight * scale * zoom - h };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const clamp = (v: number) => Math.round(Math.max(0, Math.min(100, v)));
+    const nx = d.ox > 0.5 ? clamp(d.px - ((e.clientX - d.x) / d.ox) * 100) : d.px;
+    const ny = d.oy > 0.5 ? clamp(d.py - ((e.clientY - d.y) / d.oy) * 100) : d.py;
+    onPos(`${nx}% ${ny}%`);
+  };
+  const up = () => {
+    drag.current = null;
+  };
+  return (
+    <div className="am-frame-wrap">
+      <div ref={box} className="am-frame" style={{ aspectRatio: String(ratio) }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+        <img src={publicUrl(src)} alt="" draggable={false} style={{ objectPosition: `${px}% ${py}%`, transform: `scale(${zoom})`, transformOrigin: `${px}% ${py}%` }} />
+      </div>
+      <label className="am-zoom mono muted">
+        <span>확대</span>
+        <input type="range" min={1} max={3} step={0.05} value={zoom} onChange={(e) => onZoom(Number(e.target.value))} />
+        <span>{zoom.toFixed(2)}×</span>
+      </label>
+      <span className="mono muted">끌어서 자리 잡기</span>
+    </div>
+  );
+}
+
+function ImageField({ value, onChange, whole, frame }: { value: string; onChange: (v: string) => void; whole?: boolean; frame?: { ratio: number; pos: string; onPos: (v: string) => void; zoom: number; onZoom: (v: number) => void } }) {
   const pick = useRef<HTMLInputElement>(null);
   const [state, setState] = useState("");
   const up = async (file?: File) => {
@@ -367,8 +416,8 @@ function ImageField({ value, onChange, whole }: { value: string; onChange: (v: s
     }
   };
   return (
-    <div className="ed-photo">
-      {value ? <img src={publicUrl(value)} alt="" className={whole ? "whole" : undefined} /> : null}
+    <div className={"ed-photo" + (frame && value ? " has-frame" : "")}>
+      {value ? frame ? <FrameField src={value} ratio={frame.ratio} pos={frame.pos} onPos={frame.onPos} zoom={frame.zoom} onZoom={frame.onZoom} /> : <img src={publicUrl(value)} alt="" className={whole ? "whole" : undefined} /> : null}
       <button type="button" className="ed-mini mono" onClick={() => pick.current?.click()}>
         {value ? "바꾸기" : "올리기"}
       </button>
@@ -513,7 +562,12 @@ function Fields({ fields, form, setForm, ctx }: { fields: Field[]; form: Form; s
           <Wrap key={f.key} className={`ed-f${f.half ? "" : " wide2"}`}>
             <span className="mono muted">{f.label}</span>
             {f.type === "image" ? (
-              <ImageField value={text} onChange={(x) => set(f.key, x)} whole={f.whole} />
+              <ImageField
+                value={text}
+                onChange={(x) => set(f.key, x)}
+                whole={f.whole}
+                frame={f.frame ? { ratio: f.frame.ratio, pos: String(form[f.frame.posKey] ?? ""), onPos: (x) => set(f.frame!.posKey, x), zoom: Math.max(1, Math.min(3, Number(form[f.frame.zoomKey]) || 1)), onZoom: (x) => set(f.frame!.zoomKey, x) } : undefined}
+              />
             ) : f.type === "color" ? (
               <ColorField value={text} onChange={(x) => set(f.key, x)} />
             ) : f.type === "select" ? (
