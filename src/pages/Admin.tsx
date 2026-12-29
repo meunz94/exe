@@ -110,10 +110,11 @@ function useCtx(count = 0): FormCtx {
 }
 const scopeOf = (def: KindDef, pairId: string) => (def.scope === "pair" ? pairId : "");
 
-function Top({ back, backLabel, title, count, children }: { back: string; backLabel: string; title: string; count?: number; children?: React.ReactNode }) {
+function Top({ back, backLabel, title, count, narrowBack, children }: { back: string; backLabel: string; title: string; narrowBack?: boolean; count?: number; children?: React.ReactNode }) {
   return (
     <header className="am-top">
-      <Link to={back} className="am-back">
+      {/* narrowBack: 옆 메뉴가 보이는 넓은 화면에서는 숨긴다 (좁은 화면에서는 메뉴로 돌아가는 유일한 길) */}
+      <Link to={back} className={`am-back${narrowBack ? " narrow" : ""}`}>
         <Icon name="back" size={16} />
         {backLabel}
       </Link>
@@ -137,9 +138,11 @@ function EntryList({ def }: { def: KindDef }) {
   const pick = useRef<HTMLInputElement>(null);
   /** 그 자리에서 펼쳐 고치는 목록: 펼친 줄의 id ("new" = 새 항목) */
   const [openId, setOpenId] = useState("");
-  // 넓은 화면의 타임라인은 목록 오른쪽에 편집 칸을 따로 둔다 (좁으면 그 줄 아래에 펼친다)
+  // 넓은 화면의 타임라인 · 플레이리스트 · AU 는 목록 오른쪽에 편집 칸을 따로 둔다 (좁으면 그 줄 아래에 펼치거나, AU 는 편집 페이지로 간다)
   const wide = useWide();
-  const side = wide && def.kind === "chapter";
+  const side = wide && (def.kind === "chapter" || def.kind === "track" || def.kind === "au");
+  /** 누르면 이 화면 안에서 열리는 목록인지 */
+  const here = def.inline || side;
   const form = (id: string) => (
     <>
       <EntryForm
@@ -218,7 +221,7 @@ function EntryList({ def }: { def: KindDef }) {
             ＋ 여러 장 올리기
           </button>
         ) : null}
-        {def.inline ? (
+        {here ? (
           <button type="button" className="btn-solid am-add" onClick={() => setOpenId(openId === "new" ? "" : "new")}>
             ＋ 추가
           </button>
@@ -233,7 +236,7 @@ function EntryList({ def }: { def: KindDef }) {
       <div className={side ? "am-split" : undefined}>
       <ol className="am-list">
         {(rows ?? []).map((r, i) => (
-          <li key={r.id} className={`am-row${def.inline ? " acc" : ""}`} data-open={openId === r.id || undefined}>
+          <li key={r.id} className={`am-row${here ? " acc" : ""}`} data-open={openId === r.id || undefined}>
             {def.sortable ? (
               <span className="am-move">
                 <button type="button" aria-label="위로" disabled={i === 0} onClick={() => move(i, -1)}>
@@ -247,9 +250,9 @@ function EntryList({ def }: { def: KindDef }) {
             <Link
               to={base(r.id)}
               className="am-row-main"
-              aria-expanded={def.inline ? openId === r.id : undefined}
+              aria-expanded={here ? openId === r.id : undefined}
               onClick={
-                def.inline
+                here
                   ? (e) => {
                       e.preventDefault();
                       setOpenId(openId === r.id ? "" : r.id);
@@ -751,7 +754,7 @@ function PairForm({ id }: { id: string }) {
   };
   return (
     <>
-      <Top back={id === pair.id ? to("admin") : to("admin", "pairs")} backLabel={id === pair.id ? "관리" : "페어"} title={isNew ? "새 페어" : (old?.name ?? id)} />
+      <Top back={id === pair.id ? to("admin") : to("admin", "pairs")} backLabel={id === pair.id ? "관리" : "페어"} narrowBack={id === pair.id} title={isNew ? "새 페어" : (old?.name ?? id)} />
       <div className="am-fields">
         <label className="ed-f wide2">
           <span className="mono muted">ID</span>
