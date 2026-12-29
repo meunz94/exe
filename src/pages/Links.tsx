@@ -6,7 +6,7 @@ import { deleteEntry, saveEntry } from "../lib/admin";
 import { useAuth } from "../lib/auth";
 import { dotDate, today } from "../lib/format";
 import { useSite } from "../lib/site";
-import type { Comment, GuestEntry, LinkRef, Neighbor } from "../lib/types";
+import type { Comment, GuestEntry, Neighbor } from "../lib/types";
 import { publicUrl } from "../lib/url";
 
 const PENDING_KEY = "guestbook-pending";
@@ -19,12 +19,11 @@ function readPending(): GuestEntry[] {
   }
 }
 
-/** § 07 Links — 이웃 배너 · Elsewhere · Our banner · 방명록(쓰기 가능) */
+/** § 07 Links — 이웃 배너 · Our banner · 방명록(쓰기 가능) */
 export function Links() {
   const { pair, site } = useSite();
   useTitle(`Links — ${pair.name}`);
   const neighbors = useJson<Neighbor[]>("neighbors.json", []);
-  const refs = useJson<LinkRef[]>("links.json", []);
   const { admin } = useAuth();
   const [rev, setRev] = useState(0);
   const guestbook = useJson<GuestEntry[]>("guestbook.json", [], rev);
@@ -117,18 +116,6 @@ export function Links() {
                 </a>
               ))}
             </div>
-          </section>
-
-          <section className="lk-section">
-            <h2 className="lk-h2">Elsewhere</h2>
-            {refs.map((r) => (
-              <a key={r.url + r.name} href={r.url} target="_blank" rel="noreferrer" className="lk-ref">
-                <span aria-hidden="true" className="lk-ref-dot" />
-                <span className="lk-ref-name">{r.name}</span>
-                <span className="muted">{r.desc}</span>
-                <span className="lk-ref-arrow">↗</span>
-              </a>
-            ))}
           </section>
 
           <section className="lk-section">

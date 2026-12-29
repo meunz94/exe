@@ -28,7 +28,8 @@ const today = () => {
 };
 const EMPTY: Record<PostKind, () => Fields> = {
   log: () => ({ title: "", date: today(), kind: "ORIGINAL", au: "", subtitle: "", tags: "", photo: "", caption: "" }),
-  story: () => ({ title: "", vol: "1", pages: "", abstract: "", affiliations: "", chapter: "" }),
+  // 타임라인 본문 — 새로 열 때 주소의 ?chapter= 가 그 챕터를 골라 둔다
+  story: () => ({ title: "", chapter: new URLSearchParams(window.location.search).get("chapter") ?? "" }),
   diary: () => ({ title: "", date: today(), author: "" }),
 };
 /** 서버의 값 → 입력 칸 (목록은 한 칸에 적는 글자로) */
@@ -44,8 +45,6 @@ function toFields(kind: PostKind, data: Record<string, unknown>): Fields {
 function toData(f: Fields): Record<string, unknown> {
   const out: Record<string, unknown> = { ...f };
   if ("tags" in f) out.tags = f.tags.split(/[,\n]/).map((t) => t.trim().replace(/^#/, "")).filter(Boolean);
-  if ("affiliations" in f) out.affiliations = f.affiliations.split("\n").map((t) => t.trim()).filter(Boolean);
-  if ("vol" in f) out.vol = Number(f.vol) || 0;
   return out;
 }
 
@@ -355,7 +354,7 @@ export function Editor({ kind, id }: { kind: PostKind; id: string }) {
           {KIND_LABEL[kind]}
         </button>
         <span className="ed-where mono muted">
-          {pair.name} · {isNew ? "새 글" : kind === "story" ? id : `No.${id}`}
+          {pair.name} · {isNew ? "새 글" : kind === "story" ? "타임라인" : `No.${id}`}
         </span>
         <label className="ed-status">
           <span className="sr-only">공개 범위</span>
@@ -538,22 +537,6 @@ export function Editor({ kind, id }: { kind: PostKind; id: string }) {
             ) : null}
             {kind === "story" ? (
               <>
-                <label className="ed-f">
-                  <span className="mono muted">권</span>
-                  <input className="field" type="number" min="0" inputMode="numeric" value={fields.vol} onChange={set("vol")} />
-                </label>
-                <label className="ed-f">
-                  <span className="mono muted">쪽</span>
-                  <input className="field" type="text" value={fields.pages} onChange={set("pages")} />
-                </label>
-                <label className="ed-f wide2">
-                  <span className="mono muted">요약</span>
-                  <textarea className="field" rows={4} value={fields.abstract} onChange={set("abstract")} />
-                </label>
-                <label className="ed-f wide2">
-                  <span className="mono muted">소속</span>
-                  <textarea className="field" rows={2} value={fields.affiliations} onChange={set("affiliations")} />
-                </label>
                 <label className="ed-f wide2">
                   <span className="mono muted">타임라인</span>
                   <select className="field" value={fields.chapter} onChange={set("chapter")}>

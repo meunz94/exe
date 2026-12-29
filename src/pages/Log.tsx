@@ -6,7 +6,6 @@ import { dotDate, pad2, shortDate } from "../lib/format";
 import { Link, useRouter } from "../lib/router";
 import { pairPath, useSite } from "../lib/site";
 import type { LogMeta, SubjectsFile } from "../lib/types";
-import { publicUrl } from "../lib/url";
 
 const PER_PAGE = 20;
 
@@ -131,47 +130,5 @@ export function LogList({ logs }: { logs: LogMeta[] }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-/** 로그 라벨 한 장 (사진이 있으면 두 칸). 모음집 항목 페이지가 쓴다 */
-export function LogLabel({ l }: { l: LogMeta }) {
-  const { pair, to } = useSite();
-  return (
-    <Link to={to("log", l.id)} aria-label={`No.${l.no} ${l.title}`} className={`lbl ${l.photo ? "tall" : ""}`}>
-      <span className="lbl-no display">No. {l.no}</span>
-      <span className="lbl-meta mono muted">
-        <span className="desktop-only">{dotDate(l.date)}</span>
-        <span className="mobile-only">{shortDate(l.date)}</span>
-        <span>{l.kind}</span>
-      </span>
-      {l.photo ? (
-        <span className="lbl-photo">
-          {l.photo === "placeholder" ? <span className="lbl-photo-ph mono">[로그 사진 · 흑백 크롭]</span> : <img src={publicUrl(l.photo)} alt="" loading="lazy" />}
-          <span aria-hidden="true" className="lbl-corner tl" />
-          <span aria-hidden="true" className="lbl-corner br" />
-          <span className="lbl-fig mono">FIG. 1</span>
-        </span>
-      ) : null}
-      <span className="lbl-title">{l.title}</span>
-      <span className="lbl-notes">
-        <span className="mono lbl-notes-k">{l._status === "hidden" ? "HIDDEN" : l.locked ? "LOCKED" : "NOTES"}</span>
-        <span className="lbl-excerpt muted" style={{ WebkitLineClamp: l.photo ? 4 : 2 }}>
-          {l.locked ? "비밀번호가 있어야 읽을 수 있는 글이에요." : l.subtitle || l.excerpt}
-        </span>
-        {l.photo && l.quote?.who ? (
-          <span className="lbl-quote desktop-only">
-            <span className="display">{l.quote.who.toUpperCase()}</span>
-            <span>{l.quote.text}</span>
-          </span>
-        ) : null}
-      </span>
-      <span className="lbl-foot mono">
-        <span className="lbl-tags">{l.tags.map((t) => `#${t}`).join(" ")}</span>
-        <span className="muted desktop-only">
-          {pair.code}-{l.no}-{l.kind === "AU" ? "AU" : "OR"}
-        </span>
-      </span>
-    </Link>
   );
 }

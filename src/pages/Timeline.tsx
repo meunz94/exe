@@ -10,7 +10,7 @@ import { Link } from "../lib/router";
 import { pairPath, useSite } from "../lib/site";
 import type { Chapter, StoryMeta, SubjectsFile } from "../lib/types";
 
-/** § 02 Timeline — 챕터별 고정 번호 + 본문 + 장면 말풍선 + 관련 로그 */
+/** § 02 Timeline — 챕터별 고정 번호 + 요약 + 장면 말풍선 + 그 챕터의 본문(읽기 화면 /timeline/<글 id>) */
 export function Timeline() {
   const { pair, to } = useSite();
   useTitle(`Timeline — ${pair.name}`);
@@ -19,7 +19,7 @@ export function Timeline() {
   const { subjects } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), { subjects: [], people: [] });
   const storyOf = (id: string) => stories.find((s) => s.id === id);
   const { admin } = useAuth();
-  // 사이트 안에서 고칠 때는 스토리 쪽의 "타임라인" 칸이 기준이다 (예전 파일에는 챕터에 목록이 들어 있다)
+  // 본문 글의 "타임라인" 칸이 기준이다 (예전 파일에는 챕터에 목록이 들어 있다)
   const storiesOf = (c: Chapter) => (DATA_FROM_API ? stories.filter((s) => s.chapter === c.id).map((s) => s.id) : c.stories);
 
   return (
@@ -58,9 +58,14 @@ export function Timeline() {
                   <h2 className="tl-title">
                     {c.title}
                     {admin === true ? (
-                      <Link to={to("admin", "chapter", c.id)} className="mono adm-inline">
-                        편집
-                      </Link>
+                      <>
+                        <Link to={to("admin", "chapter", c.id)} className="mono adm-inline">
+                          편집
+                        </Link>
+                        <Link to={`${to("admin", "story", "new")}?chapter=${encodeURIComponent(c.id)}`} className="mono adm-inline">
+                          본문 추가
+                        </Link>
+                      </>
                     ) : null}
                   </h2>
                   <Markdown md={body} className="body14" />
@@ -89,16 +94,12 @@ export function Timeline() {
                 ) : null}
                 {storiesOf(c).length ? (
                   <div className="tl-logs">
-                    <span className="mono muted">Related story —</span>
-                    {storiesOf(c).map((id) => {
-                      const s = storyOf(id);
-                      return (
-                        <Link key={id} to={to("story", id)}>
-                          <span className="mono accent">{s ? `VOL. ${pad2(s.vol)}` : id}</span>
-                          {s?.title ?? ""} <span aria-hidden="true">↗</span>
-                        </Link>
-                      );
-                    })}
+                    <span className="mono muted">Log —</span>
+                    {storiesOf(c).map((id) => (
+                      <Link key={id} to={to("timeline", id)}>
+                        {storyOf(id)?.title ?? id} <span aria-hidden="true">↗</span>
+                      </Link>
+                    ))}
                   </div>
                 ) : null}
               </div>

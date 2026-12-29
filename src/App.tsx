@@ -14,7 +14,6 @@ import { Profile } from "./pages/Profile";
 import { Profile2 } from "./pages/Profile2";
 import { SubjectPage } from "./pages/Subject";
 import { Timeline } from "./pages/Timeline";
-import { Story } from "./pages/Story";
 import { StoryView } from "./pages/StoryView";
 import { Log } from "./pages/Log";
 import { LogView } from "./pages/LogView";
@@ -63,9 +62,16 @@ export default function App() {
   );
 }
 
+/** 옮겨 간 주소 — 새 주소로 바꿔 넣는다 (뒤로 가기에 남지 않게) */
+function Moved({ to }: { to: string }) {
+  const { navigate } = useRouter();
+  useEffect(() => navigate(to, true), [to, navigate]);
+  return null;
+}
+
 function Shell() {
   const { route } = useRouter();
-  const { pair, theme, shelved } = useSite();
+  const { pair, theme, shelved, to } = useSite();
   const accent = theme === "dark" ? pair.accentDark : pair.accent;
   // BGM 은 앱 전체에서 하나 — 페이지를 옮겨도 이어지고, 페어가 바뀌면 그 페어의 목록으로 넘어간다
   const playlist = useJson<Track[]>(pairPath(pair, "playlist.json"), []);
@@ -82,6 +88,8 @@ function Shell() {
   // 로그 백업: /backup[/<로그 id>] — 로그인한 관리자만
   else if (DATA_FROM_API && route.section === "backup") page = <Backup id={route.id} />;
   else if (DATA_FROM_API && !shelved && route.section === "au") page = <Au key={route.id} id={route.id} />;
+  // 예전 스토리 주소는 타임라인으로 — /story/<id> 는 그 글의 읽기 화면
+  else if (!shelved && route.section === "story") page = <Moved to={to("timeline", route.id)} />;
   else if (shelved) page = route.section === "log" && route.id ? <LogView id={route.id} /> : <ShelfEntry key={pair.id} />;
   else
   // 이 홈에 없는 메뉴의 주소로 들어오면 없는 페이지
@@ -96,10 +104,7 @@ function Shell() {
       page = <Profile2 key={pair.id} id={route.id} />;
       break;
     case "timeline":
-      page = <Timeline />;
-      break;
-    case "story":
-      page = route.id ? <StoryView id={route.id} /> : <Story />;
+      page = route.id ? <StoryView key={route.id} id={route.id} /> : <Timeline />;
       break;
     case "log":
       page = route.id ? <LogView id={route.id} /> : <Log />;

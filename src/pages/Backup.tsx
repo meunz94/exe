@@ -801,8 +801,8 @@ export function Backup({ id }: { id: string }) {
                       <button type="button" disabled={!!sending} title="북마크한 메시지를 모아 새 로그 글로" onClick={() => void marksToDraft("log", l, marks)}>
                         로그 초안
                       </button>
-                      <button type="button" disabled={!!sending} title="북마크한 메시지를 모아 새 스토리 글로" onClick={() => void marksToDraft("story", l, marks)}>
-                        스토리 초안
+                      <button type="button" disabled={!!sending} title="북마크한 메시지를 모아 새 타임라인 본문으로" onClick={() => void marksToDraft("story", l, marks)}>
+                        타임라인 초안
                       </button>
                     </h4>
                     {marks.map((b) => (
@@ -920,7 +920,7 @@ export function Backup({ id }: { id: string }) {
             로그 초안
           </button>
           <button type="button" onClick={() => act("story")}>
-            스토리 초안
+            타임라인 초안
           </button>
         </div>
       ) : null}

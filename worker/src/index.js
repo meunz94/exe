@@ -228,11 +228,11 @@ const BODY_KINDS = new Set(Object.values(BODIES));
 /** data 안에 id 를 같이 싣지 않는 종류 (예전 파일에 id 가 없었다) */
 const NO_ID_IN_DATA = new Set(["link", "neighbor"]);
 const pageStart = (p) => Number(str(p).match(/\d+/)?.[0] ?? 99999);
-/** 목록 순서: 로그는 번호 큰 것부터, 일기는 최근 날짜부터, 스토리는 1권부터 */
+/** 목록 순서: 로그는 번호 큰 것부터, 일기는 최근 날짜부터, 타임라인 본문(story)은 쓴 순서 — 예전 글(vol-1 …)이 앞 */
 function sortOf(kind, data, fallback) {
   if (kind === "log") return -(Number(data.no) || 0);
   if (kind === "diary") return -((Number(str(data.date).replace(/-/g, "")) || 0) * 1000 + (Number(data.no) || 0));
-  if (kind === "story") return (Number(data.vol) || 0) * 100000 + pageStart(data.pages);
+  if (kind === "story") return 10000000 + (Number(data.id) || 0);
   return fallback;
 }
 async function nextNumber(env, kind, pair) {
@@ -252,10 +252,7 @@ function shapePost(kind, id, d, body, status) {
     };
   }
   if (kind === "diary") return { id, no: Number(id) || 0, date: str(d.date), author: str(d.author), title: str(d.title) || id, path: `diary/${id}.md` };
-  return {
-    id, vol: Number(d.vol) || 0, title: str(d.title) || id, abstract: str(d.abstract),
-    affiliations: Array.isArray(d.affiliations) ? d.affiliations.map(String).filter(Boolean) : [], pages: str(d.pages), chapter: str(d.chapter), path: `stories/${id}.md`,
-  };
+  return { id, title: str(d.title) || id, chapter: str(d.chapter), path: `stories/${id}.md` };
 }
 const postKey = (o) => {
   const kind = str(o.kind), pair = str(o.pair), id = str(o.id);
@@ -278,13 +275,7 @@ async function savePost(req, env) {
   const old = id ? await env.DB.prepare("SELECT status, lock, data, body, created FROM items WHERE kind = ? AND pair = ? AND id = ?").bind(kind, pair, id).first() : null;
   if (id && !old) throw new HttpError(404, "없는 글");
   if (!id) {
-    if (kind === "story") {
-      const vol = Number(d.vol) || 0;
-      const { results } = await env.DB.prepare("SELECT id FROM items WHERE kind = 'story' AND pair = ?").bind(pair).all();
-      const used = new Set(results.map((r) => r.id));
-      id = `vol-${vol}`;
-      for (let k = 2; used.has(id); k++) id = `vol-${vol}-${k}`;
-    } else id = await nextNumber(env, kind, pair);
+    id = await nextNumber(env, kind, pair);
   }
   if (status === "locked" && !o.password && !old?.lock) throw new HttpError(400, "잠금 글에는 비밀번호가 필요합니다");
   const lock = status !== "locked" ? null : o.password ? await hmac(env.SESSION_SECRET, String(o.password)) : old.lock;

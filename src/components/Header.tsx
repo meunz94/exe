@@ -13,7 +13,6 @@ export const SECTIONS: { id: string; label: string; ko: string }[] = [
   { id: "profile", label: "Profile", ko: "프로필" },
   { id: "profile2", label: "Profile", ko: "간단 프로필" }, // 메뉴에서 고른 홈에만 (lib/site 의 hasSection)
   { id: "timeline", label: "Timeline", ko: "타임라인" },
-  { id: "story", label: "Story", ko: "스토리" },
   { id: "log", label: "Log", ko: "로그" },
   { id: "au", label: "AU", ko: "어나더 유니버스" }, // AU 가 한 편이라도 있는 홈에만 (관리자에게는 늘 보인다)
   { id: "diary", label: "Diary", ko: "일기장" },

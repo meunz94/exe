@@ -4,12 +4,12 @@ import { useJson } from "../lib/data";
 import { pad2 } from "../lib/format";
 import { pairPath, useSite } from "../lib/site";
 import type { LogMeta, SubjectsFile } from "../lib/types";
-import { LogLabel } from "./Log";
+import { LogList } from "./Log";
 import { Profile2Body } from "./Profile2";
 
 /**
  * 모음집에 넣은 페어의 홈 — 따로 홈을 차릴 만큼은 아닌 페어를 한 장으로 정리한다.
- * 페어 이름, 간단 프로필(`profile2` 와 같은 카드 · 시놉시스), 로그 라벨. 메뉴도 랜딩도 없다.
+ * 페어 이름, 간단 프로필(`profile2` 와 같은 카드 · 시놉시스), 로그 목록. 메뉴도 랜딩도 없다.
  * 이런 페어는 홈 포탈에서 카드 대신 목록 한 줄로 나온다 (components/PairSwitch).
  */
 export function ShelfEntry() {
@@ -39,11 +39,7 @@ export function ShelfEntry() {
             <h2 className="sh-h2 display">
               Log<sup>[{pad2(logs.length)}]</sup>
             </h2>
-            <div className="lg-grid">
-              {logs.map((l) => (
-                <LogLabel key={l.id} l={l} />
-              ))}
-            </div>
+            <LogList logs={logs} />
           </section>
         ) : null}
       </div>

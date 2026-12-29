@@ -7,11 +7,11 @@ import { clearDataCache, useJson } from "../lib/data";
 import { Link, useRouter, withPair } from "../lib/router";
 import { KINDS, PAIR_FIELDS, SITE_FIELDS, formToPair, formToSite, fromForm, pairToForm, siteToForm, toForm, type Field, type Form, type FormCtx, type KindDef } from "../lib/schema";
 import { pairPath, useSite } from "../lib/site";
-import type { Slide, SubjectsFile } from "../lib/types";
+import type { Slide, StoryMeta, SubjectsFile } from "../lib/types";
 import { publicUrl } from "../lib/url";
 
 const PAIR_KINDS = ["subject", "person", "chapter", "gallery", "track", "au"];
-const GLOBAL_KINDS = ["link", "neighbor", "guest", "comment"];
+const GLOBAL_KINDS = ["neighbor", "guest", "comment"];
 const errText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 /**
@@ -92,7 +92,6 @@ function Menu({ current }: { current: string }) {
       {PAIR_KINDS.map((k) => item(k, KINDS[k].label, to("admin", k)))}
       <span className="mono muted am-menu-h">글</span>
       {item("log", "로그", to("log"))}
-      {item("story", "스토리", to("story"))}
       {item("diary", "일기", to("diary"))}
       {item("backup", "로그 백업", to("backup"))}
       <span className="mono muted am-menu-h">사이트</span>
@@ -272,6 +271,7 @@ function EntryList({ def }: { def: KindDef }) {
                     },
                   }}
                 />
+                {def.kind === "chapter" ? <ChapterBodies chapter={r.id} /> : null}
               </div>
             ) : null}
           </li>
@@ -280,6 +280,30 @@ function EntryList({ def }: { def: KindDef }) {
       {rows && rows.length === 0 ? <p className="muted am-empty">아직 없어요.</p> : null}
       <input ref={pick} type="file" accept="image/*" multiple hidden onChange={(e) => { addImages([...(e.target.files ?? [])]); e.target.value = ""; }} />
     </>
+  );
+}
+
+/** 타임라인 챕터에 붙은 본문 글들 — 누르면 글 편집기로, 맨 아래에서 새 글을 붙인다 */
+function ChapterBodies({ chapter }: { chapter: string }) {
+  const { pair, to } = useSite();
+  const stories = useJson<StoryMeta[]>(pairPath(pair, "stories.json"), []);
+  const mine = stories.filter((s) => s.chapter === chapter);
+  return (
+    <div className="am-bodies">
+      <h2 className="am-h2 display">본문</h2>
+      {mine.map((s) => (
+        <Link key={s.id} to={to("admin", "story", s.id)} className="am-body-row">
+          <b>{s.title}</b>
+          {s._status === "hidden" ? <span className="mono am-badge">숨김</span> : null}
+          <span aria-hidden="true" className="muted">
+            ›
+          </span>
+        </Link>
+      ))}
+      <Link to={`${to("admin", "story", "new")}?chapter=${encodeURIComponent(chapter)}`} className="ed-mini mono am-body-add">
+        ＋ 본문 추가
+      </Link>
+    </div>
   );
 }
 

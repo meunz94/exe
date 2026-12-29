@@ -15,9 +15,9 @@ export interface PostItem {
   body: string;
 }
 
-export const KIND_LABEL: Record<PostKind, string> = { log: "로그", story: "스토리", diary: "일기" };
+export const KIND_LABEL: Record<PostKind, string> = { log: "로그", story: "타임라인 본문", diary: "일기" };
 /** 목록 화면의 섹션 이름 */
-export const KIND_SECTION: Record<PostKind, string> = { log: "log", story: "story", diary: "diary" };
+export const KIND_SECTION: Record<PostKind, string> = { log: "log", story: "timeline", diary: "diary" };
 
 const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
 

@@ -137,17 +137,14 @@ export interface Chapter {
   stories: string[];
 }
 
+/** 타임라인 챕터에 붙는 본문 글 (예전 이름은 스토리 — 저장 종류는 그대로 story) */
 export interface StoryMeta {
   id: string;
-  vol: number;
   title: string;
-  abstract: string;
-  /** 각 subject 의 소속 (각주 1, 2) */
-  affiliations: string[];
-  pages: string;
   /** 타임라인 챕터 id */
   chapter: string;
   path: string;
+  _status?: string;
 }
 
 export interface LogMeta {

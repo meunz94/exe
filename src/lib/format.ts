@@ -63,7 +63,4 @@ export function pageStart(pages: string): number {
   return m ? Number(m[0]) : Infinity;
 }
 
-/** 스토리 정렬: 권 오름차순, 같은 권이면 쪽 시작값 오름차순 */
-export function byVolAndPage<T extends { vol: number; pages: string }>(a: T, b: T): number {
-  return a.vol - b.vol || pageStart(a.pages) - pageStart(b.pages);
-}
+

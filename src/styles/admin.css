@@ -1838,3 +1838,34 @@
   font-weight: 600;
   color: var(--pt-text);
 }
+
+/* ── 타임라인 챕터에 붙은 본문 글 목록 */
+.am-bodies {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+}
+.am-bodies .am-h2 {
+  margin-bottom: 4px;
+}
+.am-body-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--pt-n200);
+  font-size: 14px;
+}
+.am-body-row b {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-body-add {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 12px;
+}
