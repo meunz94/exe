@@ -125,8 +125,11 @@ export const MENU_SECTIONS: [string, string][] = [
 const auProfile = (n: 1 | 2): Field[] => [
   { key: `h${n}`, label: `인물 ${n}`, type: "head" },
   { key: `p${n}_name`, label: "이름", type: "text", half: true },
-  { key: `p${n}_sub`, label: "이름 옆 한 줄", type: "text", half: true },
-  { key: `p${n}_keywords`, label: "키워드", type: "tags" },
+  { key: `p${n}_role`, label: "카드 위 큰 글자", type: "text" },
+  { key: `p${n}_roleColor`, label: "큰 글자 색 · 밝은 화면", type: "color", half: true },
+  { key: `p${n}_roleColorDark`, label: "큰 글자 색 · 어두운 화면", type: "color", half: true },
+  { key: `p${n}_alt`, label: "이름 옆 윗줄", type: "text", half: true },
+  { key: `p${n}_sub`, label: "이름 옆 아랫줄", type: "text", half: true },
   { key: `p${n}_brief`, label: "특징", type: "lines", rows: 4 },
   { key: `p${n}_image`, label: "그림", type: "image" },
 ];
@@ -304,7 +307,7 @@ export const KINDS: Record<string, KindDef> = {
     load: (d) => {
       const out: Form = { ...d };
       ((d.profiles as Form[]) ?? []).slice(0, 2).forEach((p, i) => {
-        for (const k of ["name", "sub", "keywords", "brief", "image"]) out[`p${i + 1}_${k}`] = p[k];
+        for (const k of ["name", "role", "roleColor", "roleColorDark", "alt", "sub", "brief", "image"]) out[`p${i + 1}_${k}`] = p[k];
       });
       return out;
     },
@@ -317,7 +320,7 @@ export const KINDS: Record<string, KindDef> = {
       ...(s(f.color).trim() ? { color: s(f.color).trim() } : {}),
       ...(s(f.colorDark).trim() ? { colorDark: s(f.colorDark).trim() } : {}),
       profiles: [1, 2].map((n) => ({
-        name: f[`p${n}_name`], sub: f[`p${n}_sub`], keywords: f[`p${n}_keywords`], brief: f[`p${n}_brief`], image: f[`p${n}_image`],
+        name: f[`p${n}_name`], role: f[`p${n}_role`], roleColor: s(f[`p${n}_roleColor`]).trim(), roleColorDark: s(f[`p${n}_roleColorDark`]).trim(), alt: f[`p${n}_alt`], sub: f[`p${n}_sub`], brief: f[`p${n}_brief`], image: f[`p${n}_image`],
       })),
     }),
   },

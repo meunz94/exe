@@ -176,9 +176,15 @@ export interface LogMeta {
 /** AU 한 편의 인물 카드 — 간단 프로필 카드와 같은 모양 */
 export interface AuProfile {
   name: string;
-  /** 이름 옆 한 줄 (예: 35세 · 남성) */
+  /** 카드 위에 걸치는 큰 기울임 글자 (예: Priest) */
+  role?: string;
+  /** 큰 글자 색 — 비우면 본문 글자색. roleColorDark 를 비우면 어두운 화면에서도 roleColor 를 쓴다 */
+  roleColor?: string;
+  roleColorDark?: string;
+  /** 이름 옆 윗줄 — 작은 글씨 (예: Raphael) */
+  alt?: string;
+  /** 이름 옆 아랫줄 (예: 35세 · 남성) */
   sub: string;
-  keywords: string[];
   /** 특징 몇 줄 */
   brief: string[];
   image: string;

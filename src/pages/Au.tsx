@@ -17,7 +17,7 @@ import { LogList } from "./Log";
  * 로그는 Log 에 쓰는 글 그대로다 — 글의 구분을 AU 로 하고 어느 AU 인지 고르면 여기에 묶인다.
  */
 export function Au({ id }: { id: string }) {
-  const { pair, to } = useSite();
+  const { pair, to, theme } = useSite();
   const { admin } = useAuth();
   const list = useJson<AuMeta[] | null>(pairPath(pair, "au.json"), null);
   const logs = useJson<LogMeta[]>(pairPath(pair, "logs.json"), []);
@@ -52,38 +52,33 @@ export function Au({ id }: { id: string }) {
               {au.sub ? <span className="page-sub">{au.sub}</span> : null}
             </div>
           </div>
-          <h2 className="sh-h2 sh-h2-profile display">
-            Profile<sup>[{pad2(people.length)}]</sup>
-          </h2>
           <section className="pf2-grid" style={{ "--n": Math.max(1, people.length) } as React.CSSProperties}>
             {people.map((p, i) => (
               <article key={i} className="pf2-item">
+                {p.role ? (
+                  <span className="au-role display" style={{ color: (theme === "dark" ? p.roleColorDark || p.roleColor : p.roleColor) || undefined }}>
+                    {p.role}
+                  </span>
+                ) : null}
                 <div className="pf2-card">
                   {p.image ? <img src={publicUrl(p.image)} alt="" className="pf2-img" /> : null}
                   <span className="pf2-text">
+                    {/* 큰 이름 오른쪽에 두 줄(작은 윗줄 · 아랫줄)이 붙고, 그 아래에 소개가 글머리표 없이 줄글로 온다 */}
                     <span className="pf2-head">
                       <span className="pf2-name">{p.name}</span>
-                      {p.sub ? (
-                        <span className="pf2-sub">
-                          <span className="pf2-meta">{p.sub}</span>
-                        </span>
-                      ) : null}
-                      {p.keywords?.length ? (
-                        <span className="pf2-keys">
-                          {p.keywords.map((k) => (
-                            <span key={k} className="pf2-key">
-                              {k}
-                            </span>
-                          ))}
+                      {p.alt || p.sub ? (
+                        <span className="au-side">
+                          {p.alt ? <span className="au-alt">{p.alt}</span> : null}
+                          {p.sub ? <span className="au-meta">{p.sub}</span> : null}
                         </span>
                       ) : null}
                     </span>
                     {p.brief?.length ? (
-                      <ul className="pf2-brief">
+                      <span className="au-brief">
                         {p.brief.map((t) => (
-                          <li key={t}>{t}</li>
+                          <span key={t}>{t}</span>
                         ))}
-                      </ul>
+                      </span>
                     ) : null}
                   </span>
                 </div>
@@ -98,9 +93,6 @@ export function Au({ id }: { id: string }) {
           ) : null}
           {mine.length ? (
             <section className="sh-logs">
-              <h2 className="sh-h2 display">
-                Log<sup>[{pad2(mine.length)}]</sup>
-              </h2>
               <LogList logs={mine} />
             </section>
           ) : null}
