@@ -272,7 +272,7 @@ async function savePost(req, env) {
   if (!["public", "hidden"].includes(status) && !(status === "locked" && kind === "log")) throw new HttpError(400, "쓸 수 없는 상태");
   if (!(await env.DB.prepare("SELECT 1 FROM pairs WHERE id = ?").bind(pair).first())) throw new HttpError(400, "없는 페어");
   const body = str(o.body), d = o.data && typeof o.data === "object" ? o.data : {};
-  const old = id ? await env.DB.prepare("SELECT status, lock, data, body, created FROM items WHERE kind = ? AND pair = ? AND id = ?").bind(kind, pair, id).first() : null;
+  const old = id ? await env.DB.prepare("SELECT status, lock, data, body, created, sort FROM items WHERE kind = ? AND pair = ? AND id = ?").bind(kind, pair, id).first() : null;
   if (id && !old) throw new HttpError(404, "없는 글");
   if (!id) {
     id = await nextNumber(env, kind, pair);
@@ -285,7 +285,8 @@ async function savePost(req, env) {
     env.DB.prepare(
       `INSERT INTO items (kind, pair, id, sort, status, lock, data, body, created, updated) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)
        ON CONFLICT (kind, pair, id) DO UPDATE SET sort = ?4, status = ?5, lock = ?6, data = ?7, body = ?8, updated = ?9`,
-    ).bind(kind, pair, id, sortOf(kind, data, 0), status, lock, JSON.stringify(data), body, t),
+    )// 타임라인 본문은 관리 화면에서 손으로 매긴 순서를 저장할 때 지키지 않으면 안 된다
+    .bind(kind, pair, id, kind === "story" && old ? old.sort : sortOf(kind, data, 0), status, lock, JSON.stringify(data), body, t),
   ];
   if (old && (old.body !== body || old.data !== JSON.stringify(data) || old.status !== status)) {
     stmts.push(env.DB.prepare("INSERT OR REPLACE INTO revisions (kind, pair, id, at, status, data, body) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(kind, pair, id, t, old.status, old.data, old.body));
@@ -395,7 +396,8 @@ async function saveEntry(req, env) {
 }
 async function orderEntries(req, env) {
   const o = await readJson(req, 100_000);
-  const { kind, pair } = entryKey(o);
+  // 글 종류 가운데 타임라인 본문(story)만 손으로 순서를 매긴다
+  const { kind, pair } = str(o.kind) === "story" && str(o.pair) ? { kind: "story", pair: str(o.pair) } : entryKey(o);
   if (!Array.isArray(o.ids) || o.ids.length > 500) throw new HttpError(400, "ids 배열이 필요합니다");
   const stmt = env.DB.prepare("UPDATE items SET sort = ? WHERE kind = ? AND pair = ? AND id = ?");
   if (o.ids.length) await env.DB.batch(o.ids.map((id, i) => stmt.bind(i, kind, pair, String(id))));

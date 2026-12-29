@@ -1856,6 +1856,14 @@
   border-bottom: 1px solid var(--pt-n200);
   font-size: 14px;
 }
+.am-body-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
 .am-body-row b {
   flex: 1;
   min-width: 0;
@@ -1868,4 +1876,29 @@
   display: inline-flex;
   align-items: center;
   margin-top: 12px;
+}
+
+/* ── 넓은 화면의 타임라인: 왼쪽 목록 · 오른쪽 편집 칸 */
+.am-main:has(.am-split) {
+  max-width: 1240px;
+}
+.am-split {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.am-pane {
+  position: sticky;
+  top: 80px;
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+  margin: 8px 0 0;
+}
+.am-split .am-row.acc[data-open] .am-row-main {
+  background: var(--pt-n50);
+}
+.am-split .am-row.acc .am-chev,
+.am-split .am-row.acc[data-open] .am-chev {
+  transform: none;
 }

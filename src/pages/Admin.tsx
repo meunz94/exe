@@ -137,6 +137,29 @@ function EntryList({ def }: { def: KindDef }) {
   const pick = useRef<HTMLInputElement>(null);
   /** 그 자리에서 펼쳐 고치는 목록: 펼친 줄의 id ("new" = 새 항목) */
   const [openId, setOpenId] = useState("");
+  // 넓은 화면의 타임라인은 목록 오른쪽에 편집 칸을 따로 둔다 (좁으면 그 줄 아래에 펼친다)
+  const wide = useWide();
+  const side = wide && def.kind === "chapter";
+  const form = (id: string) => (
+    <>
+      <EntryForm
+        key={id}
+        def={def}
+        id={id}
+        embedded={{
+          onSaved: (nid) => {
+            if (id === "new") setOpenId(nid);
+            load();
+          },
+          onRemoved: () => {
+            setOpenId("");
+            if (id !== "new") load();
+          },
+        }}
+      />
+      {def.kind === "chapter" && id !== "new" ? <ChapterBodies chapter={id} /> : null}
+    </>
+  );
 
   const load = () =>
     listEntries(def.kind, scope)
@@ -206,22 +229,8 @@ function EntryList({ def }: { def: KindDef }) {
         )}
       </Top>
       {note ? <p className="am-note mono">{note}</p> : null}
-      {def.inline && openId === "new" ? (
-        <div className="am-acc-body new">
-          <EntryForm
-            key="new"
-            def={def}
-            id="new"
-            embedded={{
-              onSaved: (nid) => {
-                setOpenId(nid);
-                load();
-              },
-              onRemoved: () => setOpenId(""),
-            }}
-          />
-        </div>
-      ) : null}
+      {def.inline && !side && openId === "new" ? <div className="am-acc-body new">{form("new")}</div> : null}
+      <div className={side ? "am-split" : undefined}>
       <ol className="am-list">
         {(rows ?? []).map((r, i) => (
           <li key={r.id} className={`am-row${def.inline ? " acc" : ""}`} data-open={openId === r.id || undefined}>
@@ -258,47 +267,79 @@ function EntryList({ def }: { def: KindDef }) {
                 ›
               </span>
             </Link>
-            {def.inline && openId === r.id ? (
-              <div className="am-acc-body">
-                <EntryForm
-                  def={def}
-                  id={r.id}
-                  embedded={{
-                    onSaved: () => load(),
-                    onRemoved: () => {
-                      setOpenId("");
-                      load();
-                    },
-                  }}
-                />
-                {def.kind === "chapter" ? <ChapterBodies chapter={r.id} /> : null}
-              </div>
-            ) : null}
+            {def.inline && !side && openId === r.id ? <div className="am-acc-body">{form(r.id)}</div> : null}
           </li>
         ))}
       </ol>
+      {side && openId ? <div className="am-acc-body am-pane">{form(openId)}</div> : null}
+      </div>
       {rows && rows.length === 0 ? <p className="muted am-empty">아직 없어요.</p> : null}
       <input ref={pick} type="file" accept="image/*" multiple hidden onChange={(e) => { addImages([...(e.target.files ?? [])]); e.target.value = ""; }} />
     </>
   );
 }
 
+/** 편집 칸을 옆에 둘 만큼 넓은 화면인지 */
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia("(min-width: 1280px)").matches);
+  useEffect(() => {
+    const m = window.matchMedia("(min-width: 1280px)");
+    const on = () => setWide(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 /** 타임라인 챕터에 붙은 본문 글들 — 누르면 글 편집기로, 맨 아래에서 새 글을 붙인다 */
 function ChapterBodies({ chapter }: { chapter: string }) {
   const { pair, to } = useSite();
   const stories = useJson<StoryMeta[]>(pairPath(pair, "stories.json"), []);
-  const mine = stories.filter((s) => s.chapter === chapter);
+  // 순서를 바꾼 직후에는 서버 목록이 다시 오기 전까지 이 순서로 보여 준다
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [note, setNote] = useState("");
+  const all = order ? order.map((id) => stories.find((s) => s.id === id)).filter((s): s is StoryMeta => !!s) : stories;
+  const mine = all.filter((s) => s.chapter === chapter);
+  /** 이 챕터 안에서 한 칸 옮긴다 — 다른 챕터의 글은 제자리 */
+  const move = async (i: number, by: number) => {
+    const ids = all.map((s) => s.id);
+    const a = ids.indexOf(mine[i].id);
+    const b = ids.indexOf(mine[i + by].id);
+    [ids[a], ids[b]] = [ids[b], ids[a]];
+    setOrder(ids);
+    try {
+      await orderEntries("story", pair.id, ids);
+      clearDataCache();
+      setNote("");
+    } catch (e) {
+      setOrder(null);
+      setNote(errText(e, "순서를 바꾸지 못했어요"));
+    }
+  };
   return (
     <div className="am-bodies">
       <h2 className="am-h2 display">본문</h2>
-      {mine.map((s) => (
-        <Link key={s.id} to={to("admin", "story", s.id)} className="am-body-row">
-          <b>{s.title}</b>
-          {s._status === "hidden" ? <span className="mono am-badge">숨김</span> : null}
-          <span aria-hidden="true" className="muted">
-            ›
-          </span>
-        </Link>
+      {note ? <p className="am-note mono">{note}</p> : null}
+      {mine.map((s, i) => (
+        <div key={s.id} className="am-body-row">
+          {mine.length > 1 ? (
+            <span className="am-move row">
+              <button type="button" aria-label="위로" disabled={i === 0} onClick={() => move(i, -1)}>
+                ↑
+              </button>
+              <button type="button" aria-label="아래로" disabled={i === mine.length - 1} onClick={() => move(i, 1)}>
+                ↓
+              </button>
+            </span>
+          ) : null}
+          <Link to={to("admin", "story", s.id)} className="am-body-link">
+            <b>{s.title}</b>
+            {s._status === "hidden" ? <span className="mono am-badge">숨김</span> : null}
+            <span aria-hidden="true" className="muted">
+              ›
+            </span>
+          </Link>
+        </div>
       ))}
       <Link to={`${to("admin", "story", "new")}?chapter=${encodeURIComponent(chapter)}`} className="ed-mini mono am-body-add">
         ＋ 본문 추가
