@@ -193,7 +193,7 @@ function Strip({ list }: { list: AuMeta[] }) {
           return (
             <li
               key={a.id}
-              className={"aus-item" + (i === open ? " is-open" : "") + (a.cover ? " has-cover" : "")}
+              className={"aus-item" + (i === open ? " is-open" : "") + (a.cover ? " has-cover" : "") + (a.warn ? " has-warn" : "")}
               style={own ? ({ "--aus-bg": own, ...(ink ? { "--aus-fg": ink } : {}) } as React.CSSProperties) : undefined}
               onPointerEnter={(e) => {
                 if (e.pointerType === "mouse") hover(i);
@@ -227,6 +227,14 @@ function Strip({ list }: { list: AuMeta[] }) {
                     <path d="M7 17L17 7M9 7h8v8" />
                   </svg>
                 </span>
+                {a.warn ? (
+                  <span className="aus-warn" role="img" aria-label="경고">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round">
+                      <path d="M12 4.5v9.5" />
+                      <path d="M12 19.4v.1" />
+                    </svg>
+                  </span>
+                ) : null}
                 <span className="aus-no mono" aria-hidden="true">
                   {pad2(i + 1)}
                 </span>

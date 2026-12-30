@@ -206,6 +206,8 @@ export interface AuMeta {
   /** 목록에서 접힌 띠의 색 — 비우면 페어 강조색이 번갈아 칠해진다. colorDark 를 비우면 어두운 화면에서도 color 를 쓴다 */
   color?: string;
   colorDark?: string;
+  /** 목록의 띠 위쪽에 노란 경고 동그라미를 붙인다 */
+  warn?: boolean;
   profiles: AuProfile[];
   _status?: "hidden";
 }

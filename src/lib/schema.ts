@@ -301,6 +301,7 @@ export const KINDS: Record<string, KindDef> = {
       { key: "cover", label: "표지", type: "image" },
       { key: "color", label: "띠 색 · 밝은 화면", type: "color", half: true },
       { key: "colorDark", label: "띠 색 · 어두운 화면", type: "color", half: true },
+      { key: "warn", label: "경고 표시", type: "check" },
       ...auProfile(1),
       ...auProfile(2),
       { key: "h3", label: "시놉시스", type: "head" },
@@ -321,6 +322,7 @@ export const KINDS: Record<string, KindDef> = {
       ...(s(f.cover) ? { cover: s(f.cover) } : {}),
       ...(s(f.color).trim() ? { color: s(f.color).trim() } : {}),
       ...(s(f.colorDark).trim() ? { colorDark: s(f.colorDark).trim() } : {}),
+      ...(f.warn ? { warn: true } : {}),
       profiles: [1, 2].map((n) => ({
         name: f[`p${n}_name`], role: f[`p${n}_role`], roleColor: s(f[`p${n}_roleColor`]).trim(), roleColorDark: s(f[`p${n}_roleColorDark`]).trim(), alt: f[`p${n}_alt`], sub: f[`p${n}_sub`], brief: f[`p${n}_brief`], image: f[`p${n}_image`], ...(s(f[`p${n}_image`]) && s(f[`p${n}_imagePos`]) ? { imagePos: s(f[`p${n}_imagePos`]) } : {}), ...(s(f[`p${n}_image`]) && Number(f[`p${n}_imageZoom`]) > 1 ? { imageZoom: Math.min(3, Number(f[`p${n}_imageZoom`])) } : {}),
       })),

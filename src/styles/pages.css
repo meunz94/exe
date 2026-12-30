@@ -3690,6 +3690,23 @@ html[data-theme="dark"] .lbl-photo img {
   font-size: 11px;
   font-weight: 700;
 }
+/* 경고 동그라미 — 번호와 같은 계산으로, 접힌 띠에서는 위 가운데, 펴지면 오른쪽 위가 된다 */
+.aus-warn {
+  position: absolute;
+  right: calc((min(var(--bar), 100%) - 32px) / 2);
+  top: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffd60a;
+  color: #17181c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.aus-item.has-warn .aus-vt {
+  top: 60px;
+}
 /* 좁은 화면 — 띠가 가로로 누워 위에서 아래로 쌓이고, 누른 띠가 아래로 펴진다 */
 @media (max-width: 720px) {
   .aus {
@@ -3748,5 +3765,19 @@ html[data-theme="dark"] .lbl-photo img {
   }
   .aus-no {
     bottom: 10px;
+  }
+  /* 접힌 띠에서는 번호 왼쪽, 펴지면 오른쪽 위 */
+  .aus-warn {
+    top: auto;
+    bottom: 10px;
+    right: 48px;
+  }
+  .aus-item.is-open .aus-warn {
+    top: 10px;
+    bottom: auto;
+    right: 10px;
+  }
+  .aus-item.has-warn .aus-ht {
+    right: 94px;
   }
 }
