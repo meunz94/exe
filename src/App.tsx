@@ -77,7 +77,7 @@ function Shell() {
   const playlist = useJson<Track[]>(pairPath(pair, "playlist.json"), []);
 
   let page: React.ReactNode;
-  // 모음집에 넣은 페어의 홈은 한 장뿐 — 로그 주소만 그 로그를 열고, 나머지 주소(예전 메뉴 주소 포함)는 전부 그 한 장이다
+  // 모음집에 넣은 페어의 홈은 한 장뿐 — 로그 주소와 타임라인 본문 주소만 그 글을 열고, 나머지 주소(예전 메뉴 주소 포함)는 전부 그 한 장이다
   // 로그인은 어느 홈의 메뉴도 아니다 — 주소는 /login 하나
   const bare = DATA_FROM_API && route.section === "admin" && ["log", "story", "diary"].includes(route.id);
   if (DATA_FROM_API && !route.pairId && route.section === "login") page = <Login />;
@@ -90,7 +90,9 @@ function Shell() {
   else if (DATA_FROM_API && !shelved && route.section === "au") page = <Au key={route.id} id={route.id} />;
   // 예전 스토리 주소는 타임라인으로 — /story/<id> 는 그 글의 읽기 화면
   else if (!shelved && route.section === "story") page = <Moved to={to("timeline", route.id)} />;
-  else if (shelved) page = route.section === "log" && route.id ? <LogView id={route.id} /> : <ShelfEntry key={pair.id} />;
+  else if (shelved)
+    page =
+      route.section === "log" && route.id ? <LogView id={route.id} /> : route.section === "timeline" && route.id ? <StoryView key={route.id} id={route.id} /> : <ShelfEntry key={pair.id} />;
   else
   // 이 홈에 없는 메뉴의 주소로 들어오면 없는 페이지
   switch (route.section && !hasSection(pair, route.section) ? "404" : route.section) {
@@ -126,7 +128,7 @@ function Shell() {
     <BgmProvider tracks={playlist}>
       <PairRippleProvider>
         <div className="app" style={{ "--accent": accent } as React.CSSProperties} data-section={shelved ? "shelf" : route.section || "landing"}>
-          <PageFade routeKey={route.section === "backup" ? "backup" : route.section === "admin" ? `${route.pairId}/admin/${bare ? route.id : ""}` : shelved && route.section !== "log" ? route.pairId : `${route.pairId}/${route.section}/${route.id}`} path={route.path}>
+          <PageFade routeKey={route.section === "backup" ? "backup" : route.section === "admin" ? `${route.pairId}/admin/${bare ? route.id : ""}` : shelved && !(route.id && (route.section === "log" || route.section === "timeline")) ? route.pairId : `${route.pairId}/${route.section}/${route.id}`} path={route.path}>
             {page}
           </PageFade>
           <AdminBar />

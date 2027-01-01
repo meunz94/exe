@@ -46,6 +46,8 @@ export interface Pair {
   sections?: string[];
   /** 모음집에 넣은 페어 — 홈 포탈에서 카드 대신 목록 한 줄로 나오고, 홈은 메뉴 없이 한 장(간단 프로필 · 로그)뿐이다 */
   shelved?: boolean;
+  /** 모음집 홈의 타임라인 모양(넓은 화면) — row: 가로 선의 점 아래로 항목을 모두 펼친다(기본) · click: 점을 누른 항목만 아래에 펼친다 */
+  shelfTimeline?: "row" | "click";
   relation: { keywords: string[]; text: string };
 }
 

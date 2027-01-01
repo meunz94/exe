@@ -11,7 +11,7 @@ import type { Chapter, StoryMeta, SubjectsFile } from "../lib/types";
 
 /** § 02 Timeline — 챕터에 붙은 본문 읽기 화면 (/timeline/<글 id>). 본문은 로그 뷰어와 같은 블록으로 그린다 */
 export function StoryView({ id }: { id: string }) {
-  const { pair, to } = useSite();
+  const { pair, to, shelved } = useSite();
   const stories = useJson<StoryMeta[]>(pairPath(pair, "stories.json"), []);
   const { subjects } = useJson<SubjectsFile>(pairPath(pair, "subjects.json"), { subjects: [], people: [] });
   const chapters = useJson<Chapter[]>(pairPath(pair, "timeline.json"), []);
@@ -26,7 +26,9 @@ export function StoryView({ id }: { id: string }) {
   const raw = useText(s ? `${pair.id}/${s.path}` : null);
   useTitle(`${s?.title ?? "Timeline"} — ${pair.name}`);
   const { body, notes } = useMemo(() => splitFootnotes(stripFrontmatter(raw ?? "")), [raw]);
-  const home = chapter ? `${to("timeline")}#${chapter.id}` : to("timeline");
+  // 모음집에 넣은 페어는 타임라인이 홈 한 장 안에 있다
+  const list = shelved ? to() : to("timeline");
+  const home = chapter ? `${list}#${chapter.id}` : list;
 
   return (
     <div className="page story-view">

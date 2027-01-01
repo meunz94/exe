@@ -427,13 +427,14 @@ export const PAIR_FIELDS: Field[] = [
   { key: "relText", label: "관계 설명", type: "area", rows: 4 },
   { key: "h_menu", label: "메뉴 · 홈 포탈", type: "head", toggle: { key: "shelved", label: "모음집" } },
   { key: "sections", label: "이 홈의 메뉴", type: "checks", options: () => MENU_SECTIONS },
+  { key: "shelfTimeline", label: "모음집 타임라인 모양 (넓은 화면)", type: "select", options: () => [["row", "점 아래로 모두 펼침"], ["click", "점을 누른 항목만 펼침"]] },
   { key: "portalImage", label: "홈 포탈 그림", type: "image" },
   { key: "portalText", label: "홈 포탈 소개", type: "area", rows: 2 },
   { key: "h_slides", label: "랜딩 슬라이드", type: "head" },
   { key: "slides", label: "슬라이드", type: "slides" },
 ];
 export function pairToForm(p: Partial<Pair>): Form {
-  return { ...p, relKeywords: p.relation?.keywords ?? [], relText: p.relation?.text ?? "", sections: p.sections ?? [], shelved: !!p.shelved, slides: p.slides ?? [] };
+  return { ...p, relKeywords: p.relation?.keywords ?? [], relText: p.relation?.text ?? "", sections: p.sections ?? [], shelved: !!p.shelved, shelfTimeline: p.shelfTimeline ?? "row", slides: p.slides ?? [] };
 }
 export function formToPair(f: Form, id: string): Record<string, unknown> {
   return {
@@ -447,6 +448,7 @@ export function formToPair(f: Form, id: string): Record<string, unknown> {
     sections: f.sections,
     relation: { keywords: f.relKeywords, text: f.relText },
     ...(f.shelved ? { shelved: true } : {}),
+    ...(f.shelfTimeline === "click" ? { shelfTimeline: "click" } : {}),
   };
 }
 

@@ -13,7 +13,7 @@ const NEW_LABEL: Partial<Record<PostKind, string>> = { log: "새 로그", diary:
 export function AdminBar() {
   const { admin, logout } = useAuth();
   const { route } = useRouter();
-  const { to, pair } = useSite();
+  const { to, pair, shelved } = useSite();
   if (admin !== true || route.section === "admin" || route.section === "backup" || route.section === "login") return null;
   const kind = (["log", "diary"] as PostKind[]).find((k) => k === route.section);
   // 지금 보는 화면에서 고칠 수 있는 것 [라벨, 주소]
@@ -27,6 +27,10 @@ export function AdminBar() {
     links: [["이웃", to("admin", "neighbor")]],
     au: route.id ? [["이 AU 편집", to("admin", "au", route.id)]] : [["＋ 새 AU", to("admin", "au", "new")], ["AU 목록 편집", to("admin", "au")]],
   };
+  const chapterItems: [string, string][] = [["＋ 새 타임라인 항목", to("admin", "chapter", "new")], ["타임라인 편집", to("admin", "chapter")]];
+  // 모음집에 넣은 페어의 홈 한 장 — 어느 주소로 들어와도 그 한 장이라 타임라인 항목도 여기서 건다
+  const shelfHome = shelved && !(route.id && (route.section === "log" || route.section === "timeline"));
+  const items = shelfHome ? [...here[""], ...chapterItems] : (here[route.section] ?? []);
   // 아이콘만 보이는 둥근 띠 — 이름은 올리면 뜨고(title · 풍선), 화면 읽기에는 aria-label 로 읽힌다
   const item = (label: string, href: string, icon: IconName) => (
     <Link key={href} to={href} aria-label={label} data-tip={label}>
@@ -37,7 +41,7 @@ export function AdminBar() {
     <nav className="adm-bar" aria-label="관리">
       {kind ? item(NEW_LABEL[kind] ?? "", to("admin", kind, "new"), "plus") : null}
       {kind && kind !== "diary" && route.id ? item("이 글 편집", to("admin", kind, route.id), "pencil") : null}
-      {(here[route.section] ?? []).map(([label, href]) => item(label.replace(/^＋\s*/, ""), href, label.startsWith("＋") ? "plus" : "pencil"))}
+      {items.map(([label, href]) => item(label.replace(/^＋\s*/, ""), href, label.startsWith("＋") ? "plus" : "pencil"))}
       {item("로그 백업", to("backup"), "archive")}
       {item("관리", to("admin"), "settings")}
       <button type="button" aria-label="로그아웃" data-tip="로그아웃" onClick={() => logout().then(() => window.location.reload())}>
