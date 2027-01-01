@@ -3557,6 +3557,8 @@ html[data-theme="dark"] .lbl-photo img {
 .aus-wrap {
   container-type: inline-size;
   margin: 0 0 56px;
+  display: grid;
+  gap: 10px;
 }
 /* 펴진 띠는 표지 규격(1920×1080)과 같은 16:9 — 접힌 띠들을 뺀 나머지 폭이 표지의 폭이고, 높이는 거기서 나온다 */
 .aus {
@@ -3576,9 +3578,6 @@ html[data-theme="dark"] .lbl-photo img {
 }
 .aus::-webkit-scrollbar {
   display: none;
-}
-.aus.is-many {
-  --bar: 40px;
 }
 .aus-item {
   position: relative;
@@ -3728,11 +3727,9 @@ html[data-theme="dark"] .lbl-photo img {
     height: auto;
     overflow: visible;
   }
-  .aus.is-many {
-    --bar: 52px;
-  }
   .aus-wrap {
     margin-top: 24px;
+    gap: 8px;
   }
   .aus-item {
     width: auto;

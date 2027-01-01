@@ -170,9 +170,27 @@ function inkOn(color: string): string | undefined {
  * 손가락으로는 한 번 누르면 펴지고, 펴진 띠를 누르면 그 AU 로 간다.
  * 띠 색은 AU 마다 따로 고를 수 있다(관리 화면의 "띠 색") — 안 고르면 페어 강조색과 옅은 강조색이 번갈아 칠해진다.
  */
+const PER_ROW = 6;
+const NARROW = "(max-width: 720px)";
 function Strip({ list }: { list: AuMeta[] }) {
   const { to, theme } = useSite();
-  const [open, setOpen] = useState(0);
+  // 띠가 많아져도 높이가 줄지 않도록 한 줄에 PER_ROW 개까지만 놓고, 줄 수에 맞춰 고르게 나눈다 (7개 → 4 + 3)
+  const rows = Math.max(1, Math.ceil(list.length / PER_ROW));
+  const per = Math.ceil(list.length / rows);
+  // 넓은 화면에서는 줄마다 하나씩 펴져 있고, 좁은 화면(세로로 쌓임)에서는 전체에서 하나만 펴진다
+  const [opens, setOpens] = useState<Record<number, number>>({});
+  const [last, setLast] = useState(0);
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW);
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const setOpen = (i: number) => {
+    setLast(i);
+    setOpens((o) => ({ ...o, [Math.floor(i / per)]: i % per }));
+  };
   // 띠 위를 훑고 지나갈 때마다 펴졌다 접히지 않도록, 잠깐 머문 띠만 편다
   const wait = useRef<number | undefined>(undefined);
   const hover = (i: number) => {
@@ -181,19 +199,22 @@ function Strip({ list }: { list: AuMeta[] }) {
   };
   useEffect(() => () => window.clearTimeout(wait.current), []);
   return (
-    <div className="aus-wrap">
+    <div className="aus-wrap" onPointerLeave={() => window.clearTimeout(wait.current)}>
+      {Array.from({ length: rows }, (_, r) => list.slice(r * per, r * per + per)).map((row, r) => (
       <ol
-        className={"aus" + (list.length > 10 ? " is-many" : "")}
-        style={{ "--n": list.length } as React.CSSProperties}
-        onPointerLeave={() => window.clearTimeout(wait.current)}
+        key={r}
+        className="aus"
+        style={{ "--n": per } as React.CSSProperties}
       >
-        {list.map((a, i) => {
+        {row.map((a, li) => {
+          const i = r * per + li;
+          const isOpen = narrow ? i === last : (opens[r] ?? 0) === li;
           const own = (theme === "dark" ? a.colorDark || a.color : a.color) || "";
           const ink = own ? inkOn(own) : undefined;
           return (
             <li
               key={a.id}
-              className={"aus-item" + (i === open ? " is-open" : "") + (a.cover ? " has-cover" : "") + (a.warn ? " has-warn" : "")}
+              className={"aus-item" + (isOpen ? " is-open" : "") + (a.cover ? " has-cover" : "") + (a.warn ? " has-warn" : "")}
               style={own ? ({ "--aus-bg": own, ...(ink ? { "--aus-fg": ink } : {}) } as React.CSSProperties) : undefined}
               onPointerEnter={(e) => {
                 if (e.pointerType === "mouse") hover(i);
@@ -208,7 +229,7 @@ function Strip({ list }: { list: AuMeta[] }) {
                 }}
                 onClick={(e) => {
                   window.clearTimeout(wait.current);
-                  if (i === open) return;
+                  if (isOpen) return;
                   // 마우스로 누르면 바로 간다 — 한 번 눌러 펴는 것은 손가락일 때만
                   if (window.matchMedia("(hover: hover)").matches) return;
                   e.preventDefault();
@@ -243,6 +264,7 @@ function Strip({ list }: { list: AuMeta[] }) {
           );
         })}
       </ol>
+      ))}
     </div>
   );
 }
