@@ -7,6 +7,7 @@
  *   GET  /api/me              { admin }
  *   POST /api/unlock          { kind, pair, id, password } → { body }   잠금 글
  *   PUT  /api/admin/pairs     [{ id, sort, data }]                       (로그인 필요)
+ *   POST /api/admin/pair-delete { id, withItems? }                     페어와 딸린 글 · 그림 파일 지우기 (기본 페어는 불가)
  *   PUT  /api/admin/items     [{ kind, pair, id, sort, status, password, data, body }]
  *   PUT  /api/admin/settings  { key: value }
  *   GET  /api/admin/item?kind=&pair=&id=          글 하나 (본문 포함)
@@ -203,6 +204,77 @@ async function putPairs(req, env) {
     }),
   );
   return send({ ok: rows.length });
+}
+
+/** 글 안에 적힌 그림 주소(/api/files/<키>)의 키들. 정규식 대신 indexOf 로 훑는다 — 본문이 길어도 CPU 를 거의 쓰지 않는다 */
+function fileKeys(text, into) {
+  const mark = "/api/files/";
+  for (let at = text.indexOf(mark); at >= 0; at = text.indexOf(mark, at + 1)) {
+    let end = at + mark.length;
+    while (end < text.length && /[A-Za-z0-9._\/-]/.test(text[end])) end++;
+    const key = text.slice(at + mark.length, end).replace(/[.\/-]+$/, "");
+    if (key) into.add(key);
+  }
+}
+/**
+ * 페어 지우기: { id, withItems? } → 페어와 거기 딸린 모든 것(인물 · 타임라인 · 글 · 갤러리 · 그 페어 일기에 달린 댓글 · 지난 내용)과 그림 파일을 지운다. 되돌릴 수 없다.
+ *   · 기본 페어는 지울 수 없다.
+ *   · 딸린 것이 있는데 withItems 가 없으면 지우지 않고 { ok: 0, counts } 만 돌려준다 — 화면이 한 번 더 묻는다.
+ *   · 그림은 남는 글(다른 페어 · 사이트 설정 · 다른 글의 지난 내용)이 쓰지 않는 것만 지운다.
+ *   · 로그 백업은 지우지 않고 페어 없음(기타)으로 옮긴다.
+ */
+async function deletePair(req, env) {
+  const o = await readJson(req, 10_000);
+  const id = str(o.id);
+  const pair = await env.DB.prepare("SELECT data FROM pairs WHERE id = ?").bind(id).first();
+  if (!pair) throw new HttpError(404, "없는 페어");
+  const site = await env.DB.prepare("SELECT value FROM settings WHERE key = 'site'").first();
+  if (site && JSON.parse(site.value).defaultPair === id) throw new HttpError(400, "기본 페어는 지울 수 없습니다");
+
+  // 그 페어 일기에 달린 댓글은 페어 없이(pair = '') 저장돼 있다 — data.pair 로 찾는다
+  const MINE = "(pair = ?1 OR (kind = 'comment' AND pair = '' AND json_extract(data, '$.pair') = ?1))";
+  const { results: kinds } = await env.DB.prepare(`SELECT kind, COUNT(*) AS n FROM items WHERE ${MINE} GROUP BY kind`).bind(id).all();
+  const counts = Object.fromEntries(kinds.map((r) => [r.kind, r.n]));
+  if (kinds.length && !o.withItems) return send({ ok: 0, counts });
+
+  const keys = new Set();
+  fileKeys(pair.data, keys);
+  for (const table of ["items", "revisions"]) {
+    const where = table === "items" ? MINE : "pair = ?1";
+    const { results } = await env.DB.prepare(`SELECT data, body FROM ${table} WHERE ${where}`).bind(id).all();
+    for (const r of results) {
+      fileKeys(r.data, keys);
+      if (r.body) fileKeys(r.body, keys);
+    }
+  }
+  // 남는 글이 쓰는 그림은 남긴다 (한 질의에 넣을 수 있는 값이 100개까지라 나눠 묻는다)
+  const all = [...keys];
+  const used = new Set();
+  for (let i = 0; i < all.length; i += 90) {
+    const part = all.slice(i, i + 90);
+    const { results } = await env.DB.prepare(
+      `WITH k(key) AS (VALUES ${part.map((_, n) => `(?${n + 2})`).join(",")})
+       SELECT key FROM k WHERE
+         EXISTS (SELECT 1 FROM pairs p WHERE p.id != ?1 AND instr(p.data, k.key))
+         OR EXISTS (SELECT 1 FROM items i WHERE NOT (i.pair = ?1 OR (i.kind = 'comment' AND i.pair = '' AND json_extract(i.data, '$.pair') = ?1)) AND (instr(i.data, k.key) OR instr(coalesce(i.body, ''), k.key)))
+         OR EXISTS (SELECT 1 FROM revisions r WHERE r.pair != ?1 AND (instr(r.data, k.key) OR instr(coalesce(r.body, ''), k.key)))
+         OR EXISTS (SELECT 1 FROM settings s WHERE instr(s.value, k.key))`,
+    )
+      .bind(id, ...part)
+      .all();
+    for (const r of results) used.add(r.key);
+  }
+  const drop = all.filter((k) => !used.has(k));
+
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM items WHERE ${MINE}`).bind(id),
+    env.DB.prepare("DELETE FROM revisions WHERE pair = ?").bind(id),
+    env.DB.prepare("UPDATE backup_logs SET pair = '' WHERE pair = ?").bind(id),
+    env.DB.prepare("DELETE FROM pairs WHERE id = ?").bind(id),
+  ]);
+  // 글을 먼저 지운다 — 그림 지우기가 실패해도 쓰이지 않는 파일이 남을 뿐이다
+  for (let i = 0; i < drop.length; i += 500) await env.FILES.delete(drop.slice(i, i + 500));
+  return send({ ok: 1, counts, files: drop.length, kept: used.size });
 }
 /* 글(로그·스토리·일기): 목록에 실리는 값과 순서를 본문·속성에서 만든다 — 예전에는 scripts/build-content.mjs 가 하던 일 */
 
@@ -656,6 +728,7 @@ export default {
       if (path.startsWith("/api/admin/")) {
         await requireAdmin(req, env);
         if (m === "PUT" && path === "/api/admin/pairs") return await putPairs(req, env);
+        if (m === "POST" && path === "/api/admin/pair-delete") return await deletePair(req, env);
         if (m === "PUT" && path === "/api/admin/items") return await putItems(req, env);
         if (m === "PUT" && path === "/api/admin/settings") return await putSettings(req, env);
         if (m === "PUT" && path === "/api/admin/files") return await putFile(req, env, url);

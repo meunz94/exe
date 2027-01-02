@@ -74,6 +74,8 @@ export const saveEntry = (e: { kind: string; pair: string; id: string; isNew?: b
 export const deleteEntry = (kind: string, pair: string, id: string) => api("admin/delete", "POST", { kind, pair, id });
 export const orderEntries = (kind: string, pair: string, ids: string[]) => api("admin/order", "POST", { kind, pair, ids });
 export const savePairs = (rows: { id: string; sort: number; data: Record<string, unknown> }[]) => api("admin/pairs", "PUT", rows);
+/** 페어 지우기. 딸린 것이 있는데 withItems 가 아니면 지우지 않고 ok: 0 과 종류별 개수만 돌려준다 */
+export const deletePair = (id: string, withItems = false) => api<{ ok: number; counts: Record<string, number>; files?: number }>("admin/pair-delete", "POST", { id, withItems });
 export const saveSettings = (o: Record<string, unknown>) => api("admin/settings", "PUT", o);
 
 /** 화자 분리 결과: 문단마다 [시작, 끝, 화자] 구간들. 화자는 인물 번호(1부터) · 0(모름) · "t"(번역) · "x"(이미 적힌 이름표). 해석에 실패한 문단은 null */

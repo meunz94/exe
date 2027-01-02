@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon, type IconName } from "../components/Icon";
 import { useTitle } from "../components/Head";
-import { deleteEntry, listEntries, orderEntries, saveEntry, savePairs, saveSettings, uploadImage, type Entry } from "../lib/admin";
+import { deleteEntry, deletePair, listEntries, orderEntries, saveEntry, savePairs, saveSettings, uploadImage, type Entry } from "../lib/admin";
 import { useAuth } from "../lib/auth";
 import { clearDataCache, useJson } from "../lib/data";
 import { Link, useRouter, withPair } from "../lib/router";
@@ -790,9 +790,11 @@ function PairList() {
 
 function PairForm({ id }: { id: string }) {
   const isNew = id === "new";
-  const { pair, pairs, to } = useSite();
+  const { pair, pairs, site, to } = useSite();
   const ctx = useCtx();
   const old = pairs.find((p) => p.id === id);
+  // 딸린 글이 있는 페어를 지우려 할 때 — 종류별 개수를 보여 주고 한 번 더 묻는다
+  const [ask, setAsk] = useState<Record<string, number> | null>(null);
   const [form, setForm] = useState<Form>(() => toForm(PAIR_FIELDS, pairToForm(old ?? { accent: "#1821CF", accentDark: "#6DEE00" })));
   const [newId, setNewId] = useState("");
   const [saved, setSaved] = useState(() => JSON.stringify(form));
@@ -815,6 +817,25 @@ function PairForm({ id }: { id: string }) {
       setBusy(false);
     }
   };
+  // 기본 페어는 지울 수 없다 (서버도 막는다)
+  const removable = !isNew && id !== site.defaultPair;
+  const remove = async (withItems: boolean) => {
+    setBusy(true);
+    setNote({ text: "", error: false });
+    try {
+      const res = await deletePair(id, withItems);
+      if (!res.ok) {
+        setAsk(res.counts);
+        setBusy(false);
+        return;
+      }
+      // 지운 페어의 주소에 머물 수 없다 — 기본 페어의 페어 목록으로 나가며 새로 읽는다
+      window.location.assign("/admin/pairs");
+    } catch (e) {
+      setNote({ text: errText(e, "지우지 못했어요"), error: true });
+      setBusy(false);
+    }
+  };
   return (
     <>
       <Top back={id === pair.id ? to("admin") : to("admin", "pairs")} backLabel={id === pair.id ? "관리" : "페어"} narrowBack={id === pair.id} title={isNew ? "새 페어" : (old?.name ?? id)} />
@@ -825,10 +846,28 @@ function PairForm({ id }: { id: string }) {
         </label>
       </div>
       <Fields fields={PAIR_FIELDS} form={form} setForm={setForm} ctx={ctx} />
-      <SaveBar note={note.text} error={note.error} busy={busy} dirty={isNew || JSON.stringify(form) !== saved} onSave={save} />
+      {ask ? (
+        <div className="am-ask" role="alertdialog" aria-label="딸린 글도 지울지 확인">
+          <p>
+            이 페어에 딸린 글이 있어요 — {Object.entries(ask).map(([k, n]) => `${PAIR_ITEM_LABEL[k] ?? k} ${n}`).join(" · ")}.
+            <br />
+            글과 그림 파일까지 모두 지울까요? 지우면 되돌릴 수 없어요.
+          </p>
+          <div className="am-ask-btns">
+            <button type="button" className="ed-mini mono ed-del" disabled={busy} onClick={() => remove(true)}>
+              글까지 모두 지우기
+            </button>
+            <button type="button" className="ed-mini mono" disabled={busy} onClick={() => setAsk(null)}>
+              취소
+            </button>
+          </div>
+        </div>
+      ) : null}
+      <SaveBar note={note.text} error={note.error} busy={busy} dirty={isNew || JSON.stringify(form) !== saved} onSave={save} onDelete={removable && !ask ? () => remove(false) : undefined} />
     </>
   );
 }
+const PAIR_ITEM_LABEL: Record<string, string> = { subject: "인물", person: "주변 인물", chapter: "타임라인", story: "타임라인 본문", log: "로그", diary: "일기", gallery: "갤러리", track: "음악", au: "AU", cast: "화자 묶음", comment: "댓글" };
 
 function SiteForm() {
   const { site, to } = useSite();

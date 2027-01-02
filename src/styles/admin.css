@@ -645,6 +645,22 @@
   background: var(--bg);
   border-top: 1px solid var(--hairline);
 }
+/* 페어 지우기 — 딸린 글이 있을 때 한 번 더 묻는 칸 */
+.am-ask {
+  margin-top: 32px;
+  padding: 16px;
+  border: 1px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.am-ask-btns {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.am-ask + .am-save {
+  margin-top: 16px;
+}
 .am-save .ed-mini {
   align-self: center;
 }
