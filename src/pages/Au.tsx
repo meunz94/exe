@@ -178,8 +178,14 @@ function Strip({ list }: { list: AuMeta[] }) {
   const rows = Math.max(1, Math.ceil(list.length / PER_ROW));
   const per = Math.ceil(list.length / rows);
   // 넓은 화면에서는 줄마다 하나씩 펴져 있고, 좁은 화면(세로로 쌓임)에서는 전체에서 하나만 펴진다
-  const [opens, setOpens] = useState<Record<number, number>>({});
-  const [last, setLast] = useState(0);
+  // 처음 펴져 있는 띠는 들어올 때마다 무작위로 고른다 — 줄마다 하나씩, 좁은 화면용으로는 그중 한 줄의 것
+  const [opens, setOpens] = useState<Record<number, number>>(() =>
+    Object.fromEntries(Array.from({ length: rows }, (_, r) => [r, Math.floor(Math.random() * Math.min(per, list.length - r * per))])),
+  );
+  const [last, setLast] = useState(() => {
+    const r = Math.floor(Math.random() * rows);
+    return r * per + (opens[r] ?? 0);
+  });
   const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
   useEffect(() => {
     const mq = window.matchMedia(NARROW);
